@@ -85,7 +85,6 @@ const AdminResources = () => {
             const response = await api.get(`/resources?t=${Date.now()}`);
             setResources(response.data);
             setFilteredResources(response.data);
-            console.log('Fetched resources count:', response.data.length);
         } catch (error) {
             console.error('Error fetching resources:', error);
             showNotification('Failed to fetch resources', 'error');
@@ -483,8 +482,6 @@ const AdminResources = () => {
                     : null
             };
             const response = await api.post('/resources', resourceData);
-            console.log('Resource API Response Status:', response.status);
-            console.log('Resource successfully created:', response.data);
             closeAddResourceModal();
             showNotification('Saved Successfully! Resource created successfully.', 'success');
             setSearchQuery('');
@@ -498,8 +495,6 @@ const AdminResources = () => {
     };
 
     const handleViewTrackRecord = (resource) => {
-        console.log('Track Record Resource:', resource);
-        console.log('Resource Status:', resource.status);
         setTrackRecordModal({ show: true, resource });
     };
 
@@ -789,10 +784,10 @@ const AdminResources = () => {
                                         </div>
                                     </div>
 
-                                    {/* 2. Select Project */}
+                                    {/* 2. Select Role */}
                                     <div>
                                         <label className="block mb-3 font-bold text-black" style={{ fontSize: '16px', fontFamily: 'SF Pro Display' }}>
-                                            2. Select Project
+                                            2. Select Role
                                         </label>
 
                                         {/* Project Role */}

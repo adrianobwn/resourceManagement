@@ -195,6 +195,28 @@ public class ResourceAssignmentService {
                     project,
                     null,
                     null);
+
+            // A closed project cannot take new resources, so pending assign requests for it can never
+            // be approved. Extend/release requests carry an assignmentId and are handled by rejectPendingRequests.
+            for (AssignmentRequest pending : requestRepository.findByProject_ProjectIdAndStatusOrderByCreatedAtDesc(
+                    project.getProjectId(), RequestStatus.PENDING)) {
+                if (pending.getAssignmentId() != null) {
+                    continue;
+                }
+                pending.setStatus(RequestStatus.REJECTED);
+                pending.setRejectionReason("Project was closed automatically on " + LocalDate.now());
+                requestRepository.save(pending);
+                historyLogService.logActivity(EntityType.REQUEST, "REJECT",
+                        String.format("Rejected %s request for %s on %s from %s automatically by the system: project closed",
+                                pending.getRequestType(), pending.getResource().getResourceName(),
+                                project.getProjectName(), pending.getRequester().getName()),
+                        performedBy, project, pending.getResource(), pending.getRole());
+                notificationService.createNotification(pending.getRequester(),
+                        com.resourceManagement.model.enums.NotificationType.APPROVAL_RESULT,
+                        String.format("Your %s request for %s on %s was rejected: the project was closed",
+                                pending.getRequestType(), pending.getResource().getResourceName(),
+                                project.getProjectName()));
+            }
         }
 
         return savedAssignment;

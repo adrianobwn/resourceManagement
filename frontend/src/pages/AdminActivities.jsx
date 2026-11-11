@@ -56,9 +56,7 @@ const Activities = () => {
     const fetchActivities = async () => {
         try {
             setLoading(true);
-            console.log('Fetching activities...');
             const response = await api.get('/requests/history');
-            console.log('Activities API Response:', response.data);
 
             // Ensure response.data is an array
             if (Array.isArray(response.data)) {

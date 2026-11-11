@@ -50,7 +50,6 @@ const DevmanProject = () => {
         if (!loading && projects.length > 0 && location.state?.openProjectId) {
             const projectToOpen = projects.find(p => String(p.projectId) === String(location.state.openProjectId));
             if (projectToOpen) {
-                console.log('Auto-opening project detail for ID:', location.state.openProjectId);
                 handleViewDetail(projectToOpen);
                 // Clear state so it doesn't reopen on refresh
                 navigate(location.pathname, { replace: true, state: {} });

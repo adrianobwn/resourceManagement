@@ -56,7 +56,6 @@ const DevmanResources = () => {
             const response = await api.get(`/resources?t=${Date.now()}`);
             setResources(response.data);
             setFilteredResources(response.data);
-            console.log('Fetched resources count:', response.data.length);
         } catch (error) {
             console.error('Error fetching resources:', error);
             showNotification('Failed to fetch resources', 'error');
@@ -285,8 +284,6 @@ const DevmanResources = () => {
     };
 
     const handleViewTrackRecord = (resource) => {
-        console.log('Track Record Resource:', resource);
-        console.log('Resource Status:', resource.status);
         setTrackRecordModal({ show: true, resource });
     };
 
@@ -436,10 +433,10 @@ const DevmanResources = () => {
                                     </div>
                                 </div>
 
-                                {/* 2. Select Project */}
+                                {/* 2. Select Role */}
                                 <div>
                                     <label className="block mb-3 font-bold text-black" style={{ fontSize: '16px', fontFamily: 'SF Pro Display' }}>
-                                        2. Select Project
+                                        2. Select Role
                                     </label>
 
                                     {/* Project Role */}

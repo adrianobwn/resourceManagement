@@ -480,6 +480,9 @@ public class AssignmentRequestService {
                 if (req.getStatus() != RequestStatus.PENDING) {
                         throw new RuntimeException("Request is not pending");
                 }
+                if (reason == null || reason.isBlank()) {
+                        throw new RuntimeException("Rejection reason is required");
+                }
 
                 req.setStatus(RequestStatus.REJECTED);
                 req.setRejectionReason(reason);

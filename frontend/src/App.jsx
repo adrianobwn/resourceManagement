@@ -25,12 +25,9 @@ const useUserRole = () => {
         user.userType.toUpperCase().includes('DEV') ||
         user.userType.toUpperCase().includes('MANAGER')
       );
-      console.log("App.jsx Debug: UserType:", user.userType, "IsDevman:", isDevman);
     } catch (e) {
       console.error("Error parsing user from localStorage", e);
     }
-  } else {
-    console.log("App.jsx Debug: No user in localStorage");
   }
 
   return { isDevman };
