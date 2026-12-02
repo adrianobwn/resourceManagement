@@ -56,7 +56,10 @@ public class HistoryLogService {
         return logs.stream().map(this::mapToResponse).collect(java.util.stream.Collectors.toList());
     }
 
-    private com.resourceManagement.dto.history.HistoryLogResponse mapToResponse(HistoryLog log) {
+    com.resourceManagement.dto.history.HistoryLogResponse mapToResponse(HistoryLog log) {
+        // ponytail: performed_by is NOT NULL, so system actions are recognised by type or wording.
+        boolean bySystem = log.getActivityType().startsWith("AUTO_")
+                || log.getDescription().contains("automatically by the system");
         return com.resourceManagement.dto.history.HistoryLogResponse.builder()
                 .logId(log.getLogId())
                 .entityType(log.getEntityType().name())
@@ -65,7 +68,7 @@ public class HistoryLogService {
                 .resourceName(log.getResource() != null ? log.getResource().getResourceName() : null)
                 .resourceRole(log.getResourceRole())
                 .description(log.getDescription())
-                .performedBy(log.getPerformedBy().getName())
+                .performedBy(bySystem ? "System" : log.getPerformedBy().getName())
                 .timestamp(log.getTimestamp())
                 .build();
     }

@@ -124,9 +124,23 @@ public class ProjectService {
                                 .collect(Collectors.toList());
         }
 
+        /** Manual changes only move between ONGOING and HOLD; CLOSED is set by the last release. */
+        private void requireAllowedStatusChange(ProjectStatus from, ProjectStatus to) {
+                if (from == ProjectStatus.CLOSED && to != ProjectStatus.CLOSED) {
+                        throw new RuntimeException(
+                                        "Cannot reopen a CLOSED project manually. Status can only be changed between ONGOING and HOLD.");
+                }
+                if (to == ProjectStatus.CLOSED && from != ProjectStatus.CLOSED) {
+                        throw new RuntimeException(
+                                        "Cannot manually close a project. Projects are automatically closed when all resources are released.");
+                }
+        }
+
         public ProjectListResponse updateProjectStatus(Integer projectId, ProjectStatus status) {
                 Project project = projectRepository.findById(projectId)
                                 .orElseThrow(() -> new RuntimeException("Project not found"));
+
+                requireAllowedStatusChange(project.getStatus(), status);
 
                 project.setStatus(status);
                 Project saved = projectRepository.save(project);
@@ -196,15 +210,7 @@ public class ProjectService {
 
                 String oldStatus = project.getStatus().toString();
 
-                // Validation for status transitions
-                if (project.getStatus() == ProjectStatus.CLOSED && request.getStatus() != ProjectStatus.CLOSED) {
-                        throw new RuntimeException(
-                                        "Cannot reopen a CLOSED project manually. Status can only be changed between ONGOING and HOLD.");
-                }
-                if (request.getStatus() == ProjectStatus.CLOSED && project.getStatus() != ProjectStatus.CLOSED) {
-                        throw new RuntimeException(
-                                        "Cannot manually close a project. Projects are automatically closed when all resources are released.");
-                }
+                requireAllowedStatusChange(project.getStatus(), request.getStatus());
 
                 project.setProjectName(request.getProjectName());
                 project.setClientName(request.getClientName());

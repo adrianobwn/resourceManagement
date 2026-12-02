@@ -84,7 +84,8 @@ public class RequestController {
                 .assignmentId(req.getAssignmentId()) // Add assignmentId for EXTEND/RELEASE matching
                 .type(req.getRequestType().name())
                 .status(req.getStatus().name())
-                .requester(req.getRequester().getName())
+                .requester(req.getReason() != null && req.getReason().startsWith("Released automatically by the system")
+                        ? "System" : req.getRequester().getName())
                 .reason(req.getReason())
                 .submittedDate(req.getCreatedAt());
 
