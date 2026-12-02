@@ -149,8 +149,15 @@ public class ResourceAssignmentService {
         ResourceAssignment assignment = assignmentRepository.findById(request.getAssignmentId())
                 .orElseThrow(() -> new RuntimeException("Assignment not found with id: " + request.getAssignmentId()));
         requireActive(assignment);
+        LocalDate today = LocalDate.now();
+        if (request.getReleaseDate() != null && request.getReleaseDate().isAfter(today)) {
+            throw new RuntimeException("Release date cannot be in the future.");
+        }
 
-        assignment.setEndDate(request.getReleaseDate());
+        // A release takes effect when it is carried out, so a DevMan request approved days later
+        // ends on the approval day. Callers read the date back from the request for their log.
+        request.setReleaseDate(today);
+        assignment.setEndDate(today);
         return processRelease(assignment, getCurrentUser());
     }
 

@@ -99,6 +99,9 @@ public class AssignmentRequestService {
                                 .orElseThrow(() -> new RuntimeException("Assignment not found"));
                 requireOwnProject(requester, currentAssignment.getProject());
                 requireOpenAssignment(currentAssignment);
+                if (dto.getReleaseDate() != null && dto.getReleaseDate().isAfter(LocalDate.now())) {
+                        throw new RuntimeException("Release date cannot be in the future.");
+                }
 
                 AssignmentRequest request = AssignmentRequest.builder()
                                 .requestType(RequestType.RELEASE)
@@ -309,6 +312,7 @@ public class AssignmentRequestService {
                 if (req.getStatus() != RequestStatus.PENDING) {
                         throw new RuntimeException("Request is not pending");
                 }
+                requireStartNotPassed(req);
 
                 // The Admin who decides is the performer; the DevMan is named in the description.
                 User admin = getCurrentUser();
@@ -335,6 +339,7 @@ public class AssignmentRequestService {
                         dto.setReleaseDate(req.getNewEndDate());
                         dto.setReason(req.getReason());
                         resourceAssignmentService.releaseAssignment(dto); // rejects inactive assignments
+                        req.setNewEndDate(dto.getReleaseDate()); // the approval day, not the request day
 
                         String desc = String.format("Released %s on %s (requested by %s)%s",
                                         describeRequestTarget(req),
@@ -440,6 +445,27 @@ public class AssignmentRequestService {
                                 String.format("%s request for %s by %s was approved",
                                                 req.getRequestType(), approvedTarget,
                                                 req.getRequester().getName()));
+        }
+
+        /**
+         * Dates are checked when the DevMan submits, but a request can wait past its start date.
+         * Same rule as a direct Admin assign, so both paths refuse a start date in the past.
+         */
+        private void requireStartNotPassed(AssignmentRequest req) {
+                LocalDate today = LocalDate.now();
+                if (req.getRequestType() == RequestType.ASSIGN && req.getStartDate().isBefore(today)) {
+                        throw new RuntimeException("Start date " + req.getStartDate()
+                                        + " has passed. Reject this request and ask the DevMan for a new one.");
+                }
+                if (req.getRequestType() == RequestType.PROJECT && req.getResourcePlan() != null) {
+                        for (ProjectRequestResource item : req.getResourcePlan()) {
+                                if (item.getStartDate().isBefore(today)) {
+                                        throw new RuntimeException("Start date for "
+                                                        + item.getResource().getResourceName() + " (" + item.getStartDate()
+                                                        + ") has passed. Reject this proposal and ask the DevMan for a new one.");
+                                }
+                        }
+                }
         }
 
         /** One wording for every new assignment, whichever path created it. */
