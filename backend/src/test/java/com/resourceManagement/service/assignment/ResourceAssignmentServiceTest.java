@@ -8,10 +8,7 @@ import com.resourceManagement.model.entity.User;
 import com.resourceManagement.model.enums.NotificationType;
 import com.resourceManagement.model.enums.RequestStatus;
 import com.resourceManagement.model.enums.RequestType;
-import com.resourceManagement.dto.assignment.ReleaseAssignmentRequest;
-import com.resourceManagement.model.enums.AssignmentStatus;
 import com.resourceManagement.repository.AssignmentRequestRepository;
-import com.resourceManagement.repository.ResourceAssignmentRepository;
 import com.resourceManagement.service.project.HistoryLogService;
 import com.resourceManagement.service.project.NotificationService;
 import org.junit.jupiter.api.Test;
@@ -20,16 +17,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -38,7 +31,6 @@ import static org.mockito.Mockito.when;
 class ResourceAssignmentServiceTest {
 
     @Mock AssignmentRequestRepository requestRepository;
-    @Mock ResourceAssignmentRepository assignmentRepository;
     @Mock HistoryLogService historyLogService;
     @Mock NotificationService notificationService;
     @InjectMocks ResourceAssignmentService service;
@@ -62,18 +54,5 @@ class ResourceAssignmentServiceTest {
         assertTrue(pending.getRejectionReason().startsWith("Assignment was released directly by Dewi on "));
         verify(requestRepository).save(pending);
         verify(notificationService).createNotification(eq(devMan), eq(NotificationType.APPROVAL_RESULT), anyString());
-    }
-
-    @Test
-    void releaseWithAFutureDateIsRefused() {
-        ResourceAssignment assignment = ResourceAssignment.builder()
-                .assignmentId(7).status(AssignmentStatus.ACTIVE).endDate(LocalDate.now().plusDays(30)).build();
-        when(assignmentRepository.findById(7)).thenReturn(Optional.of(assignment));
-
-        ReleaseAssignmentRequest request = new ReleaseAssignmentRequest(7, LocalDate.now().plusDays(5), "selesai");
-
-        assertThrows(RuntimeException.class, () -> service.releaseAssignment(request));
-        assertEquals(AssignmentStatus.ACTIVE, assignment.getStatus());
-        verify(assignmentRepository, never()).save(assignment);
     }
 }

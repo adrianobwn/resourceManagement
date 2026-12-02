@@ -99,9 +99,7 @@ public class AssignmentRequestService {
                                 .orElseThrow(() -> new RuntimeException("Assignment not found"));
                 requireOwnProject(requester, currentAssignment.getProject());
                 requireOpenAssignment(currentAssignment);
-                if (dto.getReleaseDate() != null && dto.getReleaseDate().isAfter(LocalDate.now())) {
-                        throw new RuntimeException("Release date cannot be in the future.");
-                }
+                LocalDate today = LocalDate.now(); // replaced by the approval day when Admin approves
 
                 AssignmentRequest request = AssignmentRequest.builder()
                                 .requestType(RequestType.RELEASE)
@@ -112,7 +110,7 @@ public class AssignmentRequestService {
                                 .role(currentAssignment.getProjectRole())
                                 .assignmentId(dto.getAssignmentId())
                                 .currentEndDate(currentAssignment.getEndDate())
-                                .newEndDate(dto.getReleaseDate()) // Release date maps to newEndDate
+                                .newEndDate(today) // Release date maps to newEndDate
                                 .reason(dto.getReason())
                                 .build();
 
@@ -123,7 +121,7 @@ public class AssignmentRequestService {
                                                 requester.getName(),
                                                 currentAssignment.getResource().getResourceName(),
                                                 currentAssignment.getProject().getProjectName(),
-                                                dto.getReleaseDate()));
+                                                today));
         }
 
         @Transactional
@@ -336,10 +334,9 @@ public class AssignmentRequestService {
                 } else if (req.getRequestType() == RequestType.RELEASE) {
                         ReleaseAssignmentRequest dto = new ReleaseAssignmentRequest();
                         dto.setAssignmentId(req.getAssignmentId());
-                        dto.setReleaseDate(req.getNewEndDate());
                         dto.setReason(req.getReason());
-                        resourceAssignmentService.releaseAssignment(dto); // rejects inactive assignments
-                        req.setNewEndDate(dto.getReleaseDate()); // the approval day, not the request day
+                        // rejects inactive assignments; ends on the approval day, not the request day
+                        req.setNewEndDate(resourceAssignmentService.releaseAssignment(dto).getEndDate());
 
                         String desc = String.format("Released %s on %s (requested by %s)%s",
                                         describeRequestTarget(req),

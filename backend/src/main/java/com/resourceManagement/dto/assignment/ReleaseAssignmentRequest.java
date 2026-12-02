@@ -3,8 +3,6 @@ package com.resourceManagement.dto.assignment;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.time.LocalDate;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -14,8 +12,6 @@ public class ReleaseAssignmentRequest {
     @NotNull(message = "Assignment ID is required")
     private Integer assignmentId;
 
-    @NotNull(message = "Release date is required")
-    private LocalDate releaseDate;
-
+    // No release date: the server sets it to the day the release is carried out.
     private String reason;
 }

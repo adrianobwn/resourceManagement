@@ -174,7 +174,6 @@ const AdminProject = () => {
         try {
             await api.post('/assignments/release', {
                 assignmentId: selectedResourceForAction.assignmentId,
-                releaseDate: actionDate,
                 reason: actionReason
             });
             showNotification('Resource released successfully!', 'success');

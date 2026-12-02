@@ -174,7 +174,6 @@ const DevmanProject = () => {
         try {
             await api.post('/assignments/release', {
                 assignmentId: selectedResourceForAction.assignmentId,
-                releaseDate: actionDate,
                 reason: actionReason
             });
             showNotification('Release request submitted for approval!', 'success');

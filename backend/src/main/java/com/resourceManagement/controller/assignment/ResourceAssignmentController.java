@@ -94,7 +94,7 @@ public class ResourceAssignmentController {
                     .resource(updatedAssignment.getResource())
                     .role(updatedAssignment.getProjectRole())
                     .currentEndDate(oldEndDate)
-                    .newEndDate(request.getReleaseDate())
+                    .newEndDate(updatedAssignment.getEndDate())
                     .reason(request.getReason())
                     .build();
             requestService.recordDirectAction(user, com.resourceManagement.model.enums.RequestType.RELEASE, details);
