@@ -16,13 +16,13 @@ const DevmanActivities = () => {
 
     useEffect(() => {
         fetchActivities();
-        // Opening this page clears the approve/reject badge in the sidebar.
+        // Membuka halaman ini menghapus badge approve/reject pada sidebar.
         api.patch('/notifications/read-activities').catch(err =>
             console.error('Error marking activities as read:', err)
         );
     }, []);
 
-    // Scroll locking for modal
+    // Kunci scroll saat modal terbuka
     useEffect(() => {
         if (reasonModal.show) {
             document.body.style.overflow = 'hidden';
@@ -39,7 +39,7 @@ const DevmanActivities = () => {
             setLoading(true);
             const response = await api.get('/requests/history');
 
-            // Ensure response.data is an array
+            // Pastikan response.data berupa array
             if (Array.isArray(response.data)) {
                 setActivities(response.data);
             } else {
@@ -49,7 +49,7 @@ const DevmanActivities = () => {
         } catch (error) {
             console.error('Error fetching Devman activities:', error);
             showNotification('Failed to fetch activities', 'error');
-            setActivities([]); // Fallback to empty array on error
+            setActivities([]); // Pakai array kosong jika terjadi error
         } finally {
             setLoading(false);
         }
@@ -82,7 +82,7 @@ const DevmanActivities = () => {
 
     return (
         <div className="flex min-h-screen bg-[#E6F2F1] font-['SF_Pro_Display']">
-            {/* Notification Toast */}
+            {/* Notifikasi Toast */}
             <Toast
                 show={notification.show}
                 message={notification.message}
@@ -94,13 +94,13 @@ const DevmanActivities = () => {
             {/* Sidebar */}
             <Sidebar />
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] flex flex-col h-screen overflow-hidden bg-[#E6F2F1]">
                 <div className="p-8 pb-4">
-                    {/* Page Title */}
+                    {/* Judul Halaman */}
                     <h1 className="text-4xl font-bold text-gray-800 mb-8">Activities</h1>
 
-                    {/* Tab Navigation */}
+                    {/* Navigasi Tab */}
                     <div className="mb-6">
                         <div className="flex items-center justify-between">
                             <div className="flex bg-[#F5F5F5] rounded-lg p-1">
@@ -155,10 +155,10 @@ const DevmanActivities = () => {
                     </div>
                 </div>
 
-                {/* Tab Content */}
+                {/* Isi Tab */}
                 <div className="px-8 pb-8 flex-1 flex flex-col min-h-0">
                     <div className="bg-white rounded-xl shadow-sm overflow-hidden" style={{ maxHeight: 'calc(100vh - 280px)' }}>
-                        {/* Extend Tab */}
+                        {/* Tab Extend */}
                         {activeTab === 'extend' && (
                             <div className="overflow-y-auto custom-scrollbar flex-1" style={{ maxHeight: 'inherit' }}>
                                 <table className="w-full relative">
@@ -230,7 +230,7 @@ const DevmanActivities = () => {
                             </div>
                         )}
 
-                        {/* Release Tab */}
+                        {/* Tab Release */}
                         {activeTab === 'release' && (
                             <div className="overflow-y-auto custom-scrollbar flex-1" style={{ maxHeight: 'inherit' }}>
                                 <table className="w-full relative">
@@ -302,7 +302,7 @@ const DevmanActivities = () => {
                             </div>
                         )}
 
-                        {/* Assignment Tab */}
+                        {/* Tab Assignment */}
                         {activeTab === 'assignment' && (
                             <div className="overflow-y-auto custom-scrollbar flex-1" style={{ maxHeight: 'inherit' }}>
                                 <table className="w-full relative">
@@ -370,7 +370,7 @@ const DevmanActivities = () => {
                             </div>
                         )}
 
-                        {/* Project Tab */}
+                        {/* Tab Project */}
                         {activeTab === 'project' && (
                             <div className="overflow-y-auto custom-scrollbar flex-1" style={{ maxHeight: 'inherit' }}>
                                 <table className="w-full relative">
@@ -432,11 +432,11 @@ const DevmanActivities = () => {
                     </div>
                 </div>
             </div>
-            {/* Rejection Reason Modal */}
+            {/* Modal Alasan Penolakan */}
             {reasonModal.show && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fade-in">
                     <div className="bg-white rounded-3xl w-[500px] shadow-2xl animate-scale-in overflow-hidden">
-                        {/* Header with Red Background */}
+                        {/* Header dengan Latar Merah */}
                         <div className="bg-red-50 p-6 flex flex-col items-center justify-center border-b border-red-100">
                             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
                                 <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -449,7 +449,7 @@ const DevmanActivities = () => {
                             </p>
                         </div>
 
-                        {/* Content */}
+                        {/* Konten */}
                         <div className="p-8">
                             <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100">
                                 <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 font-sf">Reason from Admin</h4>

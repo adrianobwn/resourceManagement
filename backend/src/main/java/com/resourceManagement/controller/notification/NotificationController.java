@@ -45,9 +45,9 @@ public class NotificationController {
     }
 
     /**
-     * Drives the sidebar badges. "count" is every unread notification
-     * (Notifications menu); "activities" counts only approve/reject outcomes,
-     * which is what the Activities page shows.
+     * Menggerakkan badge pada sidebar. "count" adalah semua notifikasi yang belum dibaca
+     * (menu Notifications); "activities" hanya menghitung hasil approve/reject,
+     * yaitu yang ditampilkan halaman Activities.
      */
     @GetMapping("/unread-count")
     public ResponseEntity<Map<String, Integer>> getUnreadCount() {
@@ -70,7 +70,7 @@ public class NotificationController {
         return ResponseEntity.noContent().build();
     }
 
-    /** Opening the Activities page clears only the approve/reject badge. */
+    /** Membuka halaman Activities hanya menghapus badge approve/reject. */
     @PatchMapping("/read-activities")
     public ResponseEntity<Void> markActivitiesAsRead() {
         notificationService.markActivitiesAsRead(currentUser().getUserId());

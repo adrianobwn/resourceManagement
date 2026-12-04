@@ -8,8 +8,8 @@ public enum NotificationType {
     EXPIRY_REMINDER;
 
     /**
-     * Approve/reject outcomes surface on the Activities page; everything else
-     * belongs to the Notifications page. Each badge clears only its own group.
+     * Hasil approve/reject muncul di halaman Activities; selain itu masuk ke
+     * halaman Notifications. Tiap badge hanya menghapus kelompoknya sendiri.
      */
     public boolean isActivity() {
         return this == APPROVAL_RESULT;

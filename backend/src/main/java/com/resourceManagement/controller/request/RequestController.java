@@ -81,7 +81,7 @@ public class RequestController {
     private AssignmentRequestResponse mapToResponse(AssignmentRequest req) {
         AssignmentRequestResponse.AssignmentRequestResponseBuilder builder = AssignmentRequestResponse.builder()
                 .id(req.getRequestId())
-                .assignmentId(req.getAssignmentId()) // Add assignmentId for EXTEND/RELEASE matching
+                .assignmentId(req.getAssignmentId()) // Tambahkan assignmentId untuk pencocokan EXTEND/RELEASE
                 .type(req.getRequestType().name())
                 .status(req.getStatus().name())
                 .requester(req.getReason() != null && req.getReason().startsWith("Released automatically by the system")

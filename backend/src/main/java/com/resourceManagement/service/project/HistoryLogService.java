@@ -57,7 +57,7 @@ public class HistoryLogService {
     }
 
     com.resourceManagement.dto.history.HistoryLogResponse mapToResponse(HistoryLog log) {
-        // ponytail: performed_by is NOT NULL, so system actions are recognised by type or wording.
+        // ponytail: performed_by bersifat NOT NULL, jadi tindakan sistem dikenali dari tipe atau kalimatnya.
         boolean bySystem = log.getActivityType().startsWith("AUTO_")
                 || log.getDescription().contains("automatically by the system");
         return com.resourceManagement.dto.history.HistoryLogResponse.builder()

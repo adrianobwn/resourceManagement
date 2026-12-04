@@ -19,7 +19,7 @@ public interface ResourceAssignmentRepository extends JpaRepository<ResourceAssi
 
         List<ResourceAssignment> findByStatus(AssignmentStatus status);
 
-        // Ascending on purpose: for a deadline warning the soonest one matters most.
+        // Sengaja menaik: untuk peringatan tenggat, yang paling dekat paling penting.
         List<ResourceAssignment> findByStatusAndEndDateBetweenOrderByEndDateAsc(AssignmentStatus status,
                         LocalDate startDate, LocalDate endDate);
 

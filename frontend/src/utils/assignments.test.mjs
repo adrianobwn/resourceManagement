@@ -1,4 +1,4 @@
-// Run: node src/utils/assignments.test.mjs
+// Jalankan: node src/utils/assignments.test.mjs
 import assert from 'node:assert';
 import { currentAssignments, isCurrentAssignment } from './assignments.js';
 

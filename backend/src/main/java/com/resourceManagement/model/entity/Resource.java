@@ -37,8 +37,8 @@ public class Resource {
     @Builder.Default
     private ResourceLevel level = ResourceLevel.ABT;
 
-    // Nullable in the schema so the 30 rows that predate this column still load;
-    // the API requires one on every create and update.
+    // Boleh null pada skema supaya 30 baris yang ada sebelum kolom ini tetap dapat dimuat;
+    // API mewajibkannya pada setiap pembuatan dan perubahan.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reporting_manager_id")
     private Resource reportingManager;

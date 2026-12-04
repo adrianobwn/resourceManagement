@@ -26,7 +26,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// Run: ./mvnw test -Dtest=ResourceAssignmentServiceTest
+// Jalankan: ./mvnw test -Dtest=ResourceAssignmentServiceTest
 @ExtendWith(MockitoExtension.class)
 class ResourceAssignmentServiceTest {
 

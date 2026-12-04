@@ -45,8 +45,8 @@ public class ProjectService {
                 User currentUser = userRepository.findByEmail(email)
                                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-                // Newest project first. Project has no date column, so id order stands in
-                // for creation order.
+                // Proyek terbaru lebih dulu. Project tidak punya kolom tanggal, jadi urutan id
+                // mewakili urutan pembuatan.
                 Sort newestFirst = Sort.by(Sort.Direction.DESC, "projectId");
 
                 List<Project> projects;
@@ -75,7 +75,7 @@ public class ProjectService {
 
                 Project savedProject = projectRepository.save(project);
 
-                // Record Activity
+                // Catat aktivitas
                 AssignmentRequest details = AssignmentRequest.builder()
                                 .project(savedProject)
                                 .projectName(savedProject.getProjectName())
@@ -83,7 +83,7 @@ public class ProjectService {
                                 .description("Project created directly by Admin")
                                 .build();
 
-                // Find current admin user
+                // Cari pengguna Admin saat ini
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
                 User admin = userRepository.findByEmail(email).orElseThrow();
 
@@ -124,7 +124,7 @@ public class ProjectService {
                                 .collect(Collectors.toList());
         }
 
-        /** Manual changes only move between ONGOING and HOLD; CLOSED is set by the last release. */
+        /** Perubahan manual hanya antara ONGOING dan HOLD; CLOSED diatur oleh pelepasan terakhir. */
         private void requireAllowedStatusChange(ProjectStatus from, ProjectStatus to) {
                 if (from == ProjectStatus.CLOSED && to != ProjectStatus.CLOSED) {
                         throw new RuntimeException(
@@ -145,7 +145,7 @@ public class ProjectService {
                 project.setStatus(status);
                 Project saved = projectRepository.save(project);
 
-                // Log activity
+                // Catat aktivitas
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
                 User admin = userRepository.findByEmail(email).orElseThrow();
                 historyLogService.logActivity(
@@ -165,7 +165,7 @@ public class ProjectService {
                 Project project = projectRepository.findById(projectId)
                                 .orElseThrow(() -> new RuntimeException("Project not found with id: " + projectId));
 
-                // Check if project has any active (non-released) resources
+                // Periksa apakah proyek masih punya resource aktif (belum dilepas)
                 long activeResourceCount = resourceAssignmentRepository.countByProject_ProjectIdAndStatus(
                                 projectId, com.resourceManagement.model.enums.AssignmentStatus.ACTIVE);
 
@@ -175,7 +175,7 @@ public class ProjectService {
                                                         + activeResourceCount);
                 }
 
-                // Log deletion
+                // Catat penghapusan
                 String currentPrincipalName = SecurityContextHolder.getContext().getAuthentication().getName();
                 User performedBy = userRepository.findByEmail(currentPrincipalName)
                                 .orElseThrow(() -> new RuntimeException("Current user not found"));
@@ -186,16 +186,16 @@ public class ProjectService {
                                 "Deleted Project: " + project.getProjectName(),
                                 performedBy);
 
-                // Delete all assignment requests associated with this project
+                // Hapus semua permintaan penugasan terkait proyek ini
                 requestRepository.deleteByProject_ProjectId(projectId);
 
-                // Delete all history logs associated with this project
+                // Hapus semua catatan aktivitas terkait proyek ini
                 historyLogRepository.deleteByProject_ProjectId(projectId);
 
-                // Delete all assignments associated with this project
+                // Hapus semua penugasan terkait proyek ini
                 resourceAssignmentRepository.deleteByProject_ProjectId(projectId);
 
-                // Delete the project
+                // Hapus proyek
                 projectRepository.delete(project);
         }
 
@@ -218,7 +218,7 @@ public class ProjectService {
 
                 Project saved = projectRepository.save(project);
 
-                // Log activity
+                // Catat aktivitas
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
                 User admin = userRepository.findByEmail(email).orElseThrow();
 

@@ -5,24 +5,24 @@ const Toast = ({ show, message, type = 'success', onClose, closing }) => {
 
     const getStyles = () => {
         switch (type) {
-            case 'success': // Approved/Acc
+            case 'success': // Disetujui
                 return {
                     backgroundColor: 'rgba(6, 208, 1, 0.2)',
                     borderColor: '#06D001',
                     color: '#06D001',
                     iconColor: '#06D001'
                 };
-            case 'error': // Reject
+            case 'error': // Ditolak
                 return {
                     backgroundColor: 'rgba(255, 0, 0, 0.2)',
                     borderColor: '#FF0000',
                     color: '#FF0000',
                     iconColor: '#FF0000'
                 };
-            case 'info': // Information
+            case 'info': // Informasi
             default:
                 return {
-                    backgroundColor: 'rgba(0, 89, 255, 0.2)', // #0059FF 20% opacity
+                    backgroundColor: 'rgba(0, 89, 255, 0.2)', // #0059FF opasitas 20%
                     borderColor: '#0059FF',
                     color: '#0059FF',
                     iconColor: '#0059FF'

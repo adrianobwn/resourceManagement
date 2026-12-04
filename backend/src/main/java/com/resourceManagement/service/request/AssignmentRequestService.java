@@ -37,14 +37,14 @@ public class AssignmentRequestService {
                                 role);
         }
 
-        /** A DevMan may only ask for changes on projects they manage. */
+        /** DevMan hanya boleh meminta perubahan pada proyek yang dikelolanya. */
         private void requireOwnProject(User requester, Project project) {
                 if (project.getDevMan() == null || !project.getDevMan().getUserId().equals(requester.getUserId())) {
                         throw new RuntimeException("You can only submit requests for projects you manage.");
                 }
         }
 
-        /** Extend/release requests need an active assignment with nothing else waiting on it. */
+        /** Permintaan extend/release memerlukan penugasan aktif yang tidak punya permintaan lain yang menunggu. */
         private void requireOpenAssignment(ResourceAssignment assignment) {
                 if (assignment.getStatus() != AssignmentStatus.ACTIVE) {
                         throw new RuntimeException("Assignment is no longer active.");
@@ -99,7 +99,7 @@ public class AssignmentRequestService {
                                 .orElseThrow(() -> new RuntimeException("Assignment not found"));
                 requireOwnProject(requester, currentAssignment.getProject());
                 requireOpenAssignment(currentAssignment);
-                LocalDate today = LocalDate.now(); // replaced by the approval day when Admin approves
+                LocalDate today = LocalDate.now(); // diganti dengan hari persetujuan saat Admin menyetujui
 
                 AssignmentRequest request = AssignmentRequest.builder()
                                 .requestType(RequestType.RELEASE)
@@ -110,7 +110,7 @@ public class AssignmentRequestService {
                                 .role(currentAssignment.getProjectRole())
                                 .assignmentId(dto.getAssignmentId())
                                 .currentEndDate(currentAssignment.getEndDate())
-                                .newEndDate(today) // Release date maps to newEndDate
+                                .newEndDate(today) // Tanggal release disimpan di newEndDate
                                 .reason(dto.getReason())
                                 .build();
 
@@ -137,7 +137,7 @@ public class AssignmentRequestService {
                         throw new RuntimeException("Cannot assign resources to a CLOSED project");
                 }
 
-                // Check for existing active assignment to this project with the SAME ROLE
+                // Periksa penugasan aktif pada proyek ini dengan ROLE YANG SAMA
                 long activeAssignments = assignmentRepository
                                 .countByResource_ResourceIdAndProject_ProjectIdAndProjectRoleAndStatus(
                                                 resource.getResourceId(),
@@ -149,7 +149,7 @@ public class AssignmentRequestService {
                         throw new RuntimeException("Resource is already assigned to this project with this role.");
                 }
 
-                // Check for existing pending request to this project with the SAME ROLE
+                // Periksa permintaan PENDING pada proyek ini dengan ROLE YANG SAMA
                 long pendingRequests = requestRepository.countByResource_ResourceIdAndProject_ProjectIdAndRoleAndStatus(
                                 resource.getResourceId(),
                                 project.getProjectId(),
@@ -234,7 +234,7 @@ public class AssignmentRequestService {
                                                                 .build();
                                         }).collect(java.util.stream.Collectors.toList());
 
-                        // Validate dates in the plan
+                        // Validasi tanggal pada rencana
                         LocalDate today = LocalDate.now();
                         for (ProjectRequestResource item : plan) {
                                 LocalDate start = item.getStartDate();
@@ -269,11 +269,11 @@ public class AssignmentRequestService {
                 if (user.getUserType() == UserType.Admin) {
                         return requestRepository.findByStatusOrderByCreatedAtDesc(RequestStatus.PENDING);
                 } else {
-                        // Re-use current behavior: only show what they requested?
-                        // Actually, if we want them to see what's pending for their project (maybe
-                        // requested by others?), we'd use OR.
-                        // But usually only one DevMan per project.
-                        // Let's stick to the user's specific requirement: "berhubungan dengan devman
+                        // Pakai perilaku yang ada: hanya tampilkan yang diajukannya?
+                        // Sebenarnya, jika ingin DevMan melihat permintaan PENDING pada proyeknya (mungkin
+                        // diajukan orang lain?), perlu dipakai OR.
+                        // Namun biasanya hanya ada satu DevMan per proyek.
+                        // Ikuti kebutuhan pengguna yang spesifik: "berhubungan dengan devman
                         // tersebut".
                         return requestRepository.findByRequester_UserIdAndStatusOrderByCreatedAtDesc(user.getUserId(),
                                         RequestStatus.PENDING);
@@ -293,7 +293,7 @@ public class AssignmentRequestService {
         }
 
         public List<AssignmentRequest> getPendingRequestsByProject(Integer projectId) {
-                // Find all PENDING requests (EXTEND/RELEASE) for assignments in this project
+                // Cari semua permintaan PENDING (EXTEND/RELEASE) untuk penugasan pada proyek ini
                 return requestRepository.findByProject_ProjectIdAndStatusOrderByCreatedAtDesc(projectId,
                                 RequestStatus.PENDING)
                                 .stream()
@@ -312,7 +312,7 @@ public class AssignmentRequestService {
                 }
                 requireStartNotPassed(req);
 
-                // The Admin who decides is the performer; the DevMan is named in the description.
+                // Admin yang memutuskan menjadi pelaku; DevMan disebut pada deskripsi.
                 User admin = getCurrentUser();
 
                 if (req.getRequestType() == RequestType.EXTEND) {
@@ -320,7 +320,7 @@ public class AssignmentRequestService {
                         dto.setAssignmentId(req.getAssignmentId());
                         dto.setNewEndDate(req.getNewEndDate());
                         dto.setReason(req.getReason());
-                        resourceAssignmentService.extendAssignment(dto); // rejects inactive assignments
+                        resourceAssignmentService.extendAssignment(dto); // menolak penugasan yang tidak aktif
 
                         String desc = String.format("Extended %s from %s to %s (requested by %s)%s",
                                         describeRequestTarget(req),
@@ -335,7 +335,7 @@ public class AssignmentRequestService {
                         ReleaseAssignmentRequest dto = new ReleaseAssignmentRequest();
                         dto.setAssignmentId(req.getAssignmentId());
                         dto.setReason(req.getReason());
-                        // rejects inactive assignments; ends on the approval day, not the request day
+                        // menolak penugasan yang tidak aktif; berakhir pada hari persetujuan, bukan hari pengajuan
                         req.setNewEndDate(resourceAssignmentService.releaseAssignment(dto).getEndDate());
 
                         String desc = String.format("Released %s on %s (requested by %s)%s",
@@ -347,7 +347,7 @@ public class AssignmentRequestService {
                                         req.getProject(), req.getResource(), req.getRole());
 
                 } else if (req.getRequestType() == RequestType.PROJECT) {
-                        // Create project
+                        // Buat proyek
                         Project project = Project.builder()
                                         .projectName(req.getProjectName())
                                         .clientName(req.getClientName())
@@ -361,11 +361,11 @@ public class AssignmentRequestService {
                                                         req.getRequester().getName()),
                                         savedProject, null, null);
 
-                        // Create assignments
+                        // Buat penugasan
                         if (req.getResourcePlan() != null) {
                                 java.util.Set<String> processedAssignments = new java.util.HashSet<>();
                                 for (ProjectRequestResource item : req.getResourcePlan()) {
-                                        // Skip if already processed in this batch (prevent duplicates)
+                                        // Lewati jika sudah diproses pada kelompok ini (cegah duplikat)
                                         String key = item.getResource().getResourceId() + ":" + item.getRole();
                                         if (!processedAssignments.add(key)) {
                                                 continue;
@@ -384,19 +384,19 @@ public class AssignmentRequestService {
                                                         item.getStartDate(), item.getEndDate(),
                                                         "from the approved proposal of " + req.getRequester().getName());
 
-                                        // Update resource status
+                                        // Ubah status resource
                                         Resource res = item.getResource();
                                         res.setStatus(ResourceStatus.ASSIGNED);
                                         resourceRepository.save(res);
                                 }
                         }
                 } else if (req.getRequestType() == RequestType.ASSIGN) {
-                        // Validate project status - cannot assign to closed projects
+                        // Validasi status proyek, tidak dapat assign ke proyek yang sudah ditutup
                         if (req.getProject().getStatus() == ProjectStatus.CLOSED) {
                                 throw new RuntimeException("Cannot assign resources to a CLOSED project");
                         }
 
-                        // Check for existing active assignment to this project with the SAME ROLE
+                        // Periksa penugasan aktif pada proyek ini dengan ROLE YANG SAMA
                         long activeAssignments = assignmentRepository
                                         .countByResource_ResourceIdAndProject_ProjectIdAndProjectRoleAndStatus(
                                                         req.getResource().getResourceId(),
@@ -422,7 +422,7 @@ public class AssignmentRequestService {
                                         req.getStartDate(), req.getEndDate(),
                                         "requested by " + req.getRequester().getName());
 
-                        // Update resource status
+                        // Ubah status resource
                         Resource res = req.getResource();
                         res.setStatus(ResourceStatus.ASSIGNED);
                         resourceRepository.save(res);
@@ -437,7 +437,7 @@ public class AssignmentRequestService {
                                 String.format("Your %s request for %s has been approved",
                                                 req.getRequestType(), approvedTarget));
 
-                // Admins get it too, so the outcome shows up on their Activities badge.
+                // Admin juga menerimanya, supaya hasilnya muncul pada badge Activities mereka.
                 notificationService.notifyAllAdmins(NotificationType.APPROVAL_RESULT,
                                 String.format("%s request for %s by %s was approved",
                                                 req.getRequestType(), approvedTarget,
@@ -445,8 +445,8 @@ public class AssignmentRequestService {
         }
 
         /**
-         * Dates are checked when the DevMan submits, but a request can wait past its start date.
-         * Same rule as a direct Admin assign, so both paths refuse a start date in the past.
+         * Tanggal diperiksa saat DevMan mengajukan, tetapi permintaan bisa menunggu sampai melewati tanggal mulainya.
+         * Aturannya sama dengan assign langsung oleh Admin, sehingga kedua jalur menolak tanggal mulai yang sudah lewat.
          */
         private void requireStartNotPassed(AssignmentRequest req) {
                 LocalDate today = LocalDate.now();
@@ -465,7 +465,7 @@ public class AssignmentRequestService {
                 }
         }
 
-        /** One wording for every new assignment, whichever path created it. */
+        /** Satu kalimat yang sama untuk setiap penugasan baru, dari jalur mana pun. */
         private void logAssign(User performedBy, Project project, Resource resource, String role,
                         LocalDate start, LocalDate end, String origin) {
                 logToHistory(performedBy, EntityType.ASSIGNMENT, "ASSIGN",
@@ -475,12 +475,12 @@ public class AssignmentRequestService {
                                 project, resource, role);
         }
 
-        /** " - reason" when there is one, empty otherwise. */
+        /** " - alasan" jika ada, kosong jika tidak. */
         private String reasonSuffix(String reason) {
                 return (reason != null && !reason.isBlank()) ? " - " + reason : "";
         }
 
-        /** Project proposals carry a name instead of a linked project/resource. */
+        /** Proposal proyek membawa nama, bukan proyek atau resource yang sudah terhubung. */
         private String describeRequestTarget(AssignmentRequest req) {
                 if (req.getRequestType() == RequestType.PROJECT) {
                         return req.getProjectName();
@@ -514,7 +514,7 @@ public class AssignmentRequestService {
                 String target = describeRequestTarget(req);
                 String suffix = reasonSuffix(reason);
 
-                // Log to History
+                // Catat ke riwayat
                 String desc = String.format("Rejected %s request for %s from %s%s",
                                 req.getRequestType(), target, req.getRequester().getName(), suffix);
                 logToHistory(getCurrentUser(), EntityType.REQUEST, "REJECT", desc, req.getProject(), req.getResource(),
@@ -524,7 +524,7 @@ public class AssignmentRequestService {
                                 String.format("Your %s request for %s has been rejected%s",
                                                 req.getRequestType(), target, suffix));
 
-                // Admins get it too, so the outcome shows up on their Activities badge.
+                // Admin juga menerimanya, supaya hasilnya muncul pada badge Activities mereka.
                 notificationService.notifyAllAdmins(NotificationType.APPROVAL_RESULT,
                                 String.format("%s request for %s by %s was rejected%s",
                                                 req.getRequestType(), target, req.getRequester().getName(),
@@ -536,10 +536,10 @@ public class AssignmentRequestService {
                 details.setRequestType(type);
                 details.setStatus(RequestStatus.APPROVED);
                 details.setRequester(performedBy);
-                // createdAt handled by @PrePersist
+                // createdAt ditangani @PrePersist
                 requestRepository.save(details);
 
-                // Same facts as the approval path: who, where, and the dates that changed.
+                // Fakta yang sama dengan jalur persetujuan: siapa, di mana, dan tanggal yang berubah.
                 String who = details.getResource() != null ? details.getResource().getResourceName() : "";
                 String where = details.getProject() != null ? details.getProject().getProjectName() : "";
                 String desc;

@@ -14,10 +14,10 @@ const AdminNotifications = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState('All');
 
-    // Notification state
+    // State notifikasi
     const [notification, setNotification] = useState({ show: false, message: '', closing: false, type: 'success' });
 
-    // Detail modal state
+    // State modal Detail
     const [viewDetailModal, setViewDetailModal] = useState({
         show: false,
         request: null,
@@ -38,7 +38,7 @@ const AdminNotifications = () => {
 
         setUser(JSON.parse(storedUser));
         fetchRequests();
-        // Opening this page counts as reading them, so the sidebar badge clears.
+        // Membuka halaman ini dianggap membacanya, sehingga badge sidebar hilang.
         api.patch('/notifications/read-all').catch(err =>
             console.error('Error marking notifications as read:', err)
         );
@@ -62,7 +62,7 @@ const AdminNotifications = () => {
             await api.post(`/requests/${request.id}/approve`);
             setViewDetailModal({ show: false, request: null, isRejecting: false, reason: '' });
             showNotification(`Request has been approved!`, 'success');
-            fetchRequests(); // Refresh data
+            fetchRequests(); // Muat ulang data
         } catch (error) {
             console.error('Error approving request:', error);
             showNotification(error.response?.data?.message || 'Failed to approve request', 'error');
@@ -75,7 +75,7 @@ const AdminNotifications = () => {
                 await api.post(`/requests/${viewDetailModal.request.id}/reject`, { reason: viewDetailModal.reason });
                 setViewDetailModal({ show: false, request: null, isRejecting: false, reason: '' });
                 showNotification(`Request has been declined.`, 'error');
-                fetchRequests(); // Refresh data
+                fetchRequests(); // Muat ulang data
             } catch (error) {
                 console.error('Error declining request:', error);
                 showNotification(error.response?.data?.message || 'Failed to decline request', 'error');
@@ -167,7 +167,7 @@ const AdminNotifications = () => {
                 closing={notification.closing}
             />
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] flex flex-col h-screen overflow-hidden bg-[#E6F2F1]">
                 <div className="p-8 pb-4">
                     <h1 className="text-4xl font-bold text-gray-800 mb-6">Notifications</h1>
@@ -199,7 +199,7 @@ const AdminNotifications = () => {
                     </div>
                 </div>
 
-                {/* Request List */}
+                {/* Daftar Permintaan */}
                 <div className="px-8 pb-8 flex-1 overflow-y-auto">
                     <div className="grid grid-cols-1 gap-4">
                         {loading ? (
@@ -242,7 +242,7 @@ const AdminNotifications = () => {
                     </div>
                 </div>
 
-                {/* Detail Modal */}
+                {/* Modal Detail */}
                 {viewDetailModal.show && viewDetailModal.request && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-auto animate-fade-in">
                         <div className="flex items-start gap-6 transition-all duration-300 min-w-min">
@@ -262,7 +262,7 @@ const AdminNotifications = () => {
                                     </button>
                                 </div>
 
-                                {/* Common Content */}
+                                {/* Konten Umum */}
                                 <div className="space-y-4">
                                     <div className="space-y-3 mb-6">
                                         <div className="flex items-center gap-3">
@@ -289,7 +289,7 @@ const AdminNotifications = () => {
 
                                     <div className="border-t border-gray-300 my-4"></div>
 
-                                    {/* Specific Details */}
+                                    {/* Rincian Khusus */}
                                     {viewDetailModal.request.type === 'ASSIGN' && (
                                         <div className="mb-4">
                                             <div className="flex items-center gap-3 mb-2">
@@ -356,7 +356,7 @@ const AdminNotifications = () => {
                                     )}
                                 </div>
 
-                                {/* Action Buttons */}
+                                {/* Tombol Aksi */}
                                 <div className="flex items-center justify-between pt-6 mt-6" style={{ borderTop: '1px solid #D3D3D3' }}>
                                     <button
                                         onClick={() => setViewDetailModal({ show: false, request: null, isRejecting: false, reason: '' })}
@@ -381,7 +381,7 @@ const AdminNotifications = () => {
                                 </div>
                             </div>
 
-                            {/* Reject Reason Sidebar */}
+                            {/* Sidebar Alasan Penolakan */}
                             {viewDetailModal.isRejecting && (
                                 <div className="w-[400px] bg-[#F5F5F5] shadow-2xl rounded-3xl p-6 flex flex-col animate-scale-in border border-gray-200">
                                     <h3 className="text-2xl font-bold mb-2 text-center text-red-600">Decline Request</h3>

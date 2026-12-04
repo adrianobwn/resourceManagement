@@ -24,9 +24,9 @@ public class CreateResourceRequest {
     @NotNull(message = "Status is required")
     private ResourceStatus status;
 
-    /** Defaults to ABT when the form leaves it blank. */
+    /** Bawaannya ABT jika form mengosongkannya. */
     private ResourceLevel level;
 
-    /** Optional: can be filled in later via edit. */
+    /** Opsional: dapat diisi kemudian lewat edit. */
     private Integer reportingManagerId;
 }

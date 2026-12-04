@@ -26,13 +26,13 @@ const DevmanResources = () => {
         endDate: ''
     });
     const [assignModal, setAssignModal] = useState({ show: false, resource: null });
-    // End date of the selected project = latest end date among its assignments.
+    // Tanggal akhir proyek terpilih = tanggal akhir paling lambat di antara penugasannya.
     const [projectEndDate, setProjectEndDate] = useState(null);
     const [trackRecordModal, setTrackRecordModal] = useState({ show: false, resource: null });
     const [hoveredProject, setHoveredProject] = useState(null);
     const [projects, setProjects] = useState([]);
 
-    // Tooltip state
+    // State tooltip
     const [tooltipState, setTooltipState] = useState({
         show: false,
         x: 0,
@@ -75,7 +75,7 @@ const DevmanResources = () => {
 
     const handleExport = () => {
         try {
-            // One row per active assignment, so someone on two projects is not truncated.
+            // Satu baris per penugasan aktif, supaya orang yang ada di dua proyek tidak terpotong.
             const exportData = [];
 
             filteredResources.forEach(resource => {
@@ -106,15 +106,15 @@ const DevmanResources = () => {
 
             const ws = XLSX.utils.json_to_sheet(exportData);
             ws['!cols'] = [
-                { wch: 30 }, // Resource Name
+                { wch: 30 }, // Nama resource
                 { wch: 8 },  // Level
                 { wch: 30 }, // Email
                 { wch: 30 }, // Reporting Manager
                 { wch: 12 }, // Status
-                { wch: 35 }, // Project
+                { wch: 35 }, // Proyek
                 { wch: 25 }, // Role
-                { wch: 15 }, // Start Date
-                { wch: 15 }  // End Date
+                { wch: 15 }, // Tanggal mulai
+                { wch: 15 }  // Tanggal selesai
             ];
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Resources');
@@ -132,70 +132,60 @@ const DevmanResources = () => {
     };
 
     useEffect(() => {
-        // Start with all resources
-        let result = resources.map(r => ({ ...r })); // create shallow copy
+        // Mulai dengan semua resource
+        let result = resources.map(r => ({ ...r })); // buat salinan dangkal
 
-        // 1. Apply DATE FILTER first to determine status/availability on that specific date
+        // 1. Terapkan FILTER TANGGAL lebih dulu untuk menentukan status/ketersediaan pada tanggal tersebut
         if (dateFilter) {
             const selectedDate = new Date(dateFilter);
             selectedDate.setHours(0, 0, 0, 0);
 
             result = result.map(resource => {
-                // Check if resource has an active assignment on the selected date
+                // Periksa apakah resource punya penugasan aktif pada tanggal terpilih
                 const activeAssignmentOnDate = resource.currentAssignments?.find(assignment => {
                     const start = new Date(assignment.startDate);
                     start.setHours(0, 0, 0, 0);
                     const end = new Date(assignment.endDate);
                     end.setHours(0, 0, 0, 0);
 
-                    // Check if selected date is within range [start, end]
+                    // Periksa apakah tanggal terpilih berada dalam rentang [mulai, selesai]
                     return selectedDate >= start && selectedDate <= end && assignment.assignmentStatus === 'ACTIVE';
                 });
 
                 if (activeAssignmentOnDate) {
                     return {
                         ...resource,
-                        status: 'ASSIGNED',
-                        // Store the role for this specific date for role filtering later
-                        _dateSpecificRole: activeAssignmentOnDate.projectRole
+                        status: 'ASSIGNED'
                     };
                 } else {
                     return {
                         ...resource,
-                        status: 'AVAILABLE',
-                        _dateSpecificRole: null
+                        status: 'AVAILABLE'
                     };
                 }
             });
         }
 
-        // 2. Filter by status
+        // 2. Saring menurut status
         if (activeFilter !== 'all') {
             result = result.filter(
                 (r) => r.status.toLowerCase() === activeFilter.toLowerCase()
             );
         }
 
-        // 3. Filter by search query
+        // 3. Saring menurut kata pencarian
         if (searchQuery) {
             result = result.filter((r) =>
                 r.resourceName.toLowerCase().includes(searchQuery.toLowerCase())
             );
         }
 
-        // 4. Filter by role
+        // 4. Saring menurut role: seluruh riwayat, jadi mantan pemegang role (termasuk yang available) tetap muncul
         if (roleFilter !== 'all') {
-            result = result.filter((r) => {
-                // If date is selected, use the specific role determined above
-                if (dateFilter) {
-                    return r._dateSpecificRole === roleFilter;
-                }
-
-                // Fallback to original logic: check any current assignment
-                return currentAssignments(r.currentAssignments).some(
-                    (assignment) => assignment.projectRole === roleFilter
-                );
-            });
+            result = result.filter((r) =>
+                // currentAssignments dari API berisi seluruh riwayat penugasan
+                r.currentAssignments?.some((assignment) => assignment.projectRole === roleFilter)
+            );
         }
 
         setFilteredResources(result);
@@ -203,7 +193,7 @@ const DevmanResources = () => {
 
     const showNotification = (message, type = 'info') => {
         setNotification({ show: true, message, type, closing: false });
-        // Auto hide after 4 seconds with smooth animation
+        // Sembunyikan otomatis setelah 4 detik dengan animasi halus
         setTimeout(() => {
             setNotification(prev => ({ ...prev, closing: true }));
             setTimeout(() => {
@@ -227,7 +217,7 @@ const DevmanResources = () => {
         });
     };
 
-    // A project has no end date of its own; it ends when its last resource does.
+    // Proyek tidak punya tanggal akhir sendiri; proyek berakhir saat resource terakhirnya berakhir.
     const fetchProjectEndDate = async (projectId) => {
         setProjectEndDate(null);
         if (!projectId) return;
@@ -243,13 +233,13 @@ const DevmanResources = () => {
     };
 
     const handleAssign = async () => {
-        // Validation
+        // Validasi
         if (!assignmentData.project || !assignmentData.role || !assignmentData.startDate || !assignmentData.endDate) {
             showNotification('Please fill in all fields', 'error');
             return;
         }
 
-        // Date range validation
+        // Validasi rentang tanggal
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const start = new Date(assignmentData.startDate);
@@ -276,7 +266,7 @@ const DevmanResources = () => {
             await api.post('/requests/assign', assignData);
             closeAssignModal();
             showNotification('Assignment request submitted for approval!', 'success');
-            fetchResources(); // Refresh the list
+            fetchResources(); // Muat ulang daftar
         } catch (error) {
             console.error('Error assigning resource:', error);
             showNotification(error.response?.data?.message || 'Failed to submit assignment request', 'error');
@@ -298,7 +288,7 @@ const DevmanResources = () => {
         }, 300);
     };
 
-    // Body scroll locking
+    // Kunci scroll halaman
     useEffect(() => {
         if (assignModal.show || trackRecordModal.show) {
             document.body.style.overflow = 'hidden';
@@ -313,7 +303,7 @@ const DevmanResources = () => {
 
     return (
         <div className="flex min-h-screen bg-[#E6F2F1] font-['SF_Pro_Display']">
-            {/* Notification Toast */}
+            {/* Notifikasi Toast */}
             <Toast
                 show={notification.show}
                 message={notification.message}
@@ -322,8 +312,8 @@ const DevmanResources = () => {
                 closing={notification.closing}
             />
 
-            {/* Detail Modal for ASSIGNED resources */}
-            {/* Assign to Project Modal */}
+            {/* Modal Detail untuk resource ASSIGNED */}
+            {/* Modal Assign to Project */}
             {assignModal.show && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center transition-all duration-300 ease-out animate-fade-in"
@@ -348,19 +338,19 @@ const DevmanResources = () => {
                             </button>
                         </div>
 
-                        {/* Line below title */}
+                        {/* Garis di bawah judul */}
                         <div className="border-b border-gray-300"></div>
 
-                        {/* Form Content */}
+                        {/* Isi Form */}
                         <div className="px-8 py-6 flex-1 overflow-y-auto">
-                            {/* User Info - Layout matching reference image */}
+                            {/* Info Pengguna: tata letak sesuai gambar acuan */}
                             <div
                                 className="flex items-center justify-between mb-6 px-4 py-3 rounded-lg"
                                 style={{
                                     backgroundColor: 'rgba(200, 200, 200, 0.3)'
                                 }}
                             >
-                                {/* Left side: Profile picture and name */}
+                                {/* Sisi kiri: foto profil dan nama */}
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-full bg-[#CAF0F8] flex items-center justify-center">
                                         <svg className="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -371,7 +361,7 @@ const DevmanResources = () => {
                                         {assignModal.resource?.resourceName}
                                     </h3>
                                 </div>
-                                {/* Right side: Status badges */}
+                                {/* Sisi kanan: badge status */}
                                 <div className="flex items-center gap-2">
                                     <ProjectCountBadge count={assignModal.resource?.projectCount || 0} size="small" />
                                     <StatusBadge
@@ -382,7 +372,7 @@ const DevmanResources = () => {
                                 </div>
                             </div>
 
-                            {/* Current Projects */}
+                            {/* Proyek Saat Ini */}
                             {currentAssignments(assignModal.resource?.currentAssignments).length > 0 && (
                                 <div className="mb-6">
                                     <h4 className="font-bold text-black mb-3" style={{ fontSize: '20px', fontFamily: 'SF Pro Display' }}>
@@ -398,12 +388,12 @@ const DevmanResources = () => {
                                 </div>
                             )}
 
-                            {/* Separator */}
+                            {/* Pemisah */}
                             <div className="border-b border-gray-300 mb-6"></div>
 
-                            {/* Project Selection */}
+                            {/* Pemilihan Proyek */}
                             <div className="space-y-4">
-                                {/* 1. Project */}
+                                {/* 1. Proyek */}
                                 <div>
                                     <label className="block mb-2 font-bold text-black" style={{ fontSize: '16px', fontFamily: 'SF Pro Display' }}>
                                         1. Project
@@ -433,13 +423,13 @@ const DevmanResources = () => {
                                     </div>
                                 </div>
 
-                                {/* 2. Select Role */}
+                                {/* 2. Pilih Role */}
                                 <div>
                                     <label className="block mb-3 font-bold text-black" style={{ fontSize: '16px', fontFamily: 'SF Pro Display' }}>
                                         2. Select Role
                                     </label>
 
-                                    {/* Project Role */}
+                                    {/* Role Proyek */}
                                     <div className="mb-4">
                                         <label className="block mb-2 text-black" style={{ fontSize: '14px', fontWeight: '500', fontFamily: 'SF Pro Display' }}>
                                             Project Role
@@ -463,7 +453,7 @@ const DevmanResources = () => {
                                         </div>
                                     </div>
 
-                                    {/* Assignment Duration */}
+                                    {/* Durasi Penugasan */}
                                     <div>
                                         <label className="block mb-2 text-black" style={{ fontSize: '14px', fontWeight: '500', fontFamily: 'SF Pro Display' }}>
                                             Assignment Duration
@@ -502,7 +492,7 @@ const DevmanResources = () => {
                             </div>
                         </div>
 
-                        {/* Footer Buttons */}
+                        {/* Tombol Footer */}
                         <div className="flex items-center justify-between px-8 pb-6 pt-4 border-t border-gray-300">
                             <button
                                 onClick={closeAssignModal}
@@ -551,7 +541,7 @@ const DevmanResources = () => {
                 </div>
             )}
 
-            {/* Track Record Modal */}
+            {/* Modal Track Record */}
             {trackRecordModal.show && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center transition-all duration-300 ease-out animate-fade-in"
@@ -576,10 +566,10 @@ const DevmanResources = () => {
                             </button>
                         </div>
 
-                        {/* Line below title */}
+                        {/* Garis di bawah judul */}
                         <div className="border-b border-gray-300"></div>
 
-                        {/* Detail summary, merged in from the old Detail modal */}
+                        {/* Ringkasan detail, digabung dari modal Detail lama */}
                         <div className="px-8 pt-4 flex flex-wrap gap-x-10 gap-y-2" style={{ fontSize: '14px' }}>
                             <div>
                                 <span className="text-gray-500">Level: </span>
@@ -607,10 +597,10 @@ const DevmanResources = () => {
                             </div>
                         </div>
 
-                        {/* Timeline Content */}
+                        {/* Isi Timeline */}
                         <div className="px-8 py-6 flex-1 overflow-auto custom-scrollbar">
                             <div className="rounded-lg w-full" style={{ minWidth: '900px' }}>
-                                {/* Month Headers */}
+                                {/* Header Bulan */}
                                 <div className="grid grid-cols-9 gap-0">
                                     {(() => {
                                         const now = new Date();
@@ -618,7 +608,7 @@ const DevmanResources = () => {
                                         const currentYear = now.getFullYear();
                                         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
 
-                                        // Generate 9 months starting from 4 months ago
+                                        // Buat 9 bulan, dimulai dari 4 bulan lalu
                                         const months = [];
                                         for (let i = -4; i <= 4; i++) {
                                             const date = new Date(currentYear, currentMonth + i, 1);
@@ -646,7 +636,7 @@ const DevmanResources = () => {
                                     })()}
                                 </div>
 
-                                {/* Scrollable Container for Rows */}
+                                {/* Kontainer baris yang dapat di-scroll */}
                                 <div className="overflow-y-auto" style={{ height: '470.4px' }}>
                                     <div className="space-y-0 relative">
                                         {(() => {
@@ -655,10 +645,10 @@ const DevmanResources = () => {
                                             const currentYear = now.getFullYear();
                                             const startDate = new Date(currentYear, currentMonth - 4, 1);
                                             const assignments = trackRecordModal.resource?.currentAssignments || [];
-                                            // Ensure at least 4 rows to fill the height nicely if empty, or just map assignments
+                                            // Pastikan minimal 4 baris agar tinggi terisi rapi saat kosong, atau cukup petakan penugasan
                                             const totalRows = Math.max(4, assignments.length);
 
-                                            // Function to calculate position based on date
+                                            // Fungsi untuk menghitung posisi berdasarkan tanggal
                                             const getMonthPosition = (date) => {
                                                 const d = new Date(date);
                                                 const monthDiff = (d.getFullYear() - startDate.getFullYear()) * 12 + (d.getMonth() - startDate.getMonth());
@@ -666,9 +656,9 @@ const DevmanResources = () => {
                                             };
 
                                             const getProjectColor = (assignment) => {
-                                                if (assignment.assignmentStatus === 'ACTIVE') return '#06D001'; // Green for Active
-                                                if (assignment.projectStatus === 'HOLD') return '#F97316'; // Orange for Hold
-                                                return '#FF0000'; // Red for everything else (Released, Expired, Closed)
+                                                if (assignment.assignmentStatus === 'ACTIVE') return '#06D001'; // Hijau untuk Active
+                                                if (assignment.projectStatus === 'HOLD') return '#F97316'; // Oranye untuk Hold
+                                                return '#FF0000'; // Merah untuk lainnya (Released, Expired, Closed)
                                             };
 
                                             const rows = [];
@@ -677,7 +667,7 @@ const DevmanResources = () => {
 
                                                 rows.push(
                                                     <div key={i} className="relative" style={{ height: '117.6px' }}>
-                                                        {/* Grid Background for Row */}
+                                                        {/* Latar grid untuk baris */}
                                                         <div className="grid grid-cols-9 h-full">
                                                             {Array.from({ length: 9 }).map((_, index) => (
                                                                 <div
@@ -691,10 +681,10 @@ const DevmanResources = () => {
                                                             ))}
                                                         </div>
 
-                                                        {/* Project Bar (if assignment exists) */}
+                                                        {/* Batang proyek (jika ada penugasan) */}
                                                         {assignment && (() => {
                                                             const startPos = getMonthPosition(assignment.startDate);
-                                                            const endPos = getMonthPosition(assignment.endDate) + 1; // +1 to cover the full month
+                                                            const endPos = getMonthPosition(assignment.endDate) + 1; // +1 agar mencakup satu bulan penuh
                                                             const width = ((endPos - startPos) / 9) * 100;
                                                             const left = (startPos / 9) * 100;
                                                             const color = getProjectColor(assignment);
@@ -702,7 +692,7 @@ const DevmanResources = () => {
                                                             const endDateObj = new Date(assignment.endDate);
                                                             const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-                                                            // Only render if visible in the 9-month window
+                                                            // Tampilkan hanya jika terlihat dalam rentang 9 bulan
                                                             if (width <= 0) return null;
 
                                                             return (
@@ -749,7 +739,7 @@ const DevmanResources = () => {
                             </div>
                         </div>
 
-                        {/* Legend */}
+                        {/* Legenda */}
                         <div className="flex items-center justify-center gap-6 pb-6">
                             <div className="flex items-center gap-2">
                                 <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#06D001' }}></div>
@@ -771,15 +761,15 @@ const DevmanResources = () => {
             {/* Sidebar */}
             <Sidebar />
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] flex flex-col h-screen overflow-hidden bg-[#E6F2F1]">
                 <div className="p-8 pb-4">
-                    {/* Page Title */}
+                    {/* Judul Halaman */}
                     <h1 className="text-4xl font-bold text-gray-800 mb-6">Resources</h1>
 
                     {/* Toolbar */}
                     <div className="flex items-center justify-between mb-6">
-                        {/* Left: Search */}
+                        {/* Kiri: Pencarian */}
                         <div className="relative">
                             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -793,9 +783,9 @@ const DevmanResources = () => {
                             />
                         </div>
 
-                        {/* Right: Filters */}
+                        {/* Kanan: Filter */}
                         <div className="flex items-center gap-4">
-                            {/* Status Filter Tabs */}
+                            {/* Tab Filter Status */}
                             <div className="flex bg-white rounded-lg p-1 shadow-sm border border-gray-100">
                                 {['all', 'available', 'assigned'].map((status) => (
                                     <button
@@ -811,7 +801,7 @@ const DevmanResources = () => {
                                     </button>
                                 ))}
                             </div>
-                            {/* Single Date Picker */}
+                            {/* Pemilih Satu Tanggal */}
                             <input
                                 type="date"
                                 value={dateFilter}
@@ -819,7 +809,7 @@ const DevmanResources = () => {
                                 className="px-4 py-2 bg-white text-gray-700 rounded-lg font-bold border border-gray-200 hover:bg-gray-50 transition-colors"
                             />
 
-                            {/* Role Filter Dropdown */}
+                            {/* Dropdown Filter Role */}
                             <div className="relative">
                                 <select
                                     value={roleFilter}
@@ -841,7 +831,7 @@ const DevmanResources = () => {
                     </div>
                 </div>
 
-                {/* Table */}
+                {/* Tabel */}
                 <div className="px-8 pb-8 flex-1 flex flex-col min-h-0">
                     <div className="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col" style={{ maxHeight: 'calc(100vh - 260px)' }}>
                         {isLoading ? (
@@ -924,13 +914,13 @@ const DevmanResources = () => {
             </div>
 
 
-            {/* Hoisted Tooltip */}
+            {/* Tooltip yang diangkat ke level atas */}
             {
                 tooltipState.show && tooltipState.data && (
                     <div
                         className="fixed z-[9999] bg-white rounded-lg shadow-xl p-4 border border-gray-200 pointer-events-none animate-fade-in"
                         style={{
-                            top: tooltipState.y - 120, // Offset above the cursor/element
+                            top: tooltipState.y - 120, // Geser ke atas kursor/elemen
                             left: tooltipState.x,
                             transform: 'translateX(-50%)',
                             width: '300px',
@@ -960,7 +950,7 @@ const DevmanResources = () => {
                                 </span></p>
                             </div>
                         </div>
-                        {/* Arrow */}
+                        {/* Panah */}
                         <div
                             className="absolute"
                             style={{

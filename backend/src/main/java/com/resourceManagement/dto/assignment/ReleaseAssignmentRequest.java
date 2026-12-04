@@ -12,6 +12,6 @@ public class ReleaseAssignmentRequest {
     @NotNull(message = "Assignment ID is required")
     private Integer assignmentId;
 
-    // No release date: the server sets it to the day the release is carried out.
+    // Tanpa tanggal release: server mengisinya dengan hari saat pelepasan dijalankan.
     private String reason;
 }

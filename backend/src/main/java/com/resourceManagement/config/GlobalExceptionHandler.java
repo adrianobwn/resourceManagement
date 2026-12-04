@@ -16,7 +16,7 @@ public class GlobalExceptionHandler {
         Map<String, String> response = new HashMap<>();
         response.put("message", ex.getMessage());
 
-        // Check if this is an authentication-related error
+        // Periksa apakah ini error yang berkaitan dengan autentikasi
         String message = ex.getMessage();
         if (message != null && (message.contains("User not found") ||
                 message.contains("not authenticated") ||

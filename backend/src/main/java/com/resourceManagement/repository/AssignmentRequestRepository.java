@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface AssignmentRequestRepository extends JpaRepository<AssignmentRequest, Integer> {
 
-    // Newest first: these back the Notifications and Activities lists.
+    // Terbaru lebih dulu: dipakai daftar Notifications dan Activities.
     List<AssignmentRequest> findByStatusOrderByCreatedAtDesc(RequestStatus status);
 
     List<AssignmentRequest> findByRequester_UserId(Integer requesterId);
@@ -29,7 +29,7 @@ public interface AssignmentRequestRepository extends JpaRepository<AssignmentReq
     long countByResource_ResourceIdAndProject_ProjectIdAndRoleAndStatus(Integer resourceId, Integer projectId,
             String role, RequestStatus status);
 
-    // Pending extend/release requests that target one assignment.
+    // Permintaan extend/release PENDING yang menuju satu penugasan.
     List<AssignmentRequest> findByAssignmentIdAndStatus(Integer assignmentId, RequestStatus status);
 
     void deleteByProject_ProjectId(Integer projectId);

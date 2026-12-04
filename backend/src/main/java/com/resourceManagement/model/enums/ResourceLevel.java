@@ -6,7 +6,7 @@ public enum ResourceLevel {
     SBT,
     CEO;
 
-    /** Only levels above ABT may mentor someone as Reporting Manager. */
+    /** Hanya level di atas ABT yang boleh menjadi Reporting Manager. */
     public boolean canBeReportingManager() {
         return this != ABT;
     }

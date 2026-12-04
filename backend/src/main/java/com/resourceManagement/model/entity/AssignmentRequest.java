@@ -41,7 +41,7 @@ public class AssignmentRequest {
     @JoinColumn(name = "resource_id", nullable = true)
     private Resource resource;
     
-    // For Project Proposal
+    // Untuk proposal proyek
     private String projectName;
     private String clientName;
     
@@ -51,15 +51,15 @@ public class AssignmentRequest {
     @OneToMany(mappedBy = "assignmentRequest", cascade = CascadeType.ALL)
     private Collection<ProjectRequestResource> resourcePlan;
     
-    // Original Assignment ID (for Extend/Release)
+    // ID penugasan asal (untuk Extend/Release)
     private Integer assignmentId;
 
-    // For Assign
+    // Untuk Assign
     private String role;
     private LocalDate startDate;
     private LocalDate endDate;
 
-    // For Extend/Release
+    // Untuk Extend/Release
     private LocalDate newEndDate;
     private LocalDate currentEndDate;
     

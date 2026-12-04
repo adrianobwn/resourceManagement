@@ -23,7 +23,7 @@ public class UserController {
         return ResponseEntity.ok("DevMan account created successfully");
     }
 
-    /** Promote an existing Resource into a DevMan account. */
+    /** Angkat Resource yang sudah ada menjadi akun DevMan. */
     @PostMapping("/devman/assign")
     public ResponseEntity<?> assignDevMan(
             @Valid @RequestBody com.resourceManagement.dto.user.AssignDevManRequest request) {

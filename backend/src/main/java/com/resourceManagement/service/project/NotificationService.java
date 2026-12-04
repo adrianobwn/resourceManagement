@@ -19,7 +19,7 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
 
-    /** Requests are addressed to whoever is on duty, so every Admin is notified. */
+    /** Permintaan ditujukan kepada siapa pun yang bertugas, sehingga semua Admin diberi notifikasi. */
     public void notifyAllAdmins(NotificationType type, String message) {
         userRepository.findByUserType(UserType.Admin)
                 .forEach(admin -> createNotification(admin, type, message));
@@ -44,7 +44,7 @@ public class NotificationService {
         return notificationRepository.findByRecipient_UserIdAndIsReadFalse(userId);
     }
 
-    /** recipientId is checked so a user cannot mark someone else's notification. */
+    /** recipientId diperiksa agar pengguna tidak dapat menandai notifikasi milik orang lain. */
     public void markAsRead(Integer notificationId, Integer recipientId) {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new RuntimeException("Notification not found"));
@@ -55,12 +55,12 @@ public class NotificationService {
         notificationRepository.save(notification);
     }
 
-    /** Clears the Activities badge: approve/reject outcomes only. */
+    /** Menghapus badge Activities: hanya hasil approve/reject. */
     public void markActivitiesAsRead(Integer recipientId) {
         markRead(recipientId, n -> n.getType().isActivity());
     }
 
-    /** Clears the Notifications badge, leaving the Activities one alone. */
+    /** Menghapus badge Notifications tanpa mengubah badge Activities. */
     public void markAllAsRead(Integer recipientId) {
         markRead(recipientId, n -> !n.getType().isActivity());
     }

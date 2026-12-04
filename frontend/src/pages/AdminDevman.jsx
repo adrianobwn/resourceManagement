@@ -15,31 +15,31 @@ const AdminDevman = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
 
-    // Create DevMan Modal State
+    // State modal Create DevMan
     const [showCreateModal, setShowCreateModal] = useState(false);
-    // DevMan accounts come from existing resources, so the form is a picker.
+    // Akun DevMan berasal dari resource yang sudah ada, jadi form-nya berupa pilihan.
     const [newDevMan, setNewDevMan] = useState({
         resourceId: '',
         password: ''
     });
     const [resources, setResources] = useState([]);
 
-    // Detail Modal State
+    // State modal Detail
     const [showDetailModal, setShowDetailModal] = useState(false);
     const [selectedDevMan, setSelectedDevMan] = useState(null);
 
-    // Delete Modal State
+    // State modal Delete
     const [deleteModal, setDeleteModal] = useState({ show: false, devMan: null });
     const [restrictionModal, setRestrictionModal] = useState({ show: false, message: '', title: '' });
 
-    // Edit Modal State
+    // State modal Edit
     const [editModal, setEditModal] = useState({
         show: false,
         devMan: null,
         formData: { name: '', email: '' }
     });
 
-    // Notification State
+    // State notifikasi
     const [notification, setNotification] = useState({ show: false, message: '', type: 'success' });
 
     useEffect(() => {
@@ -55,7 +55,7 @@ const AdminDevman = () => {
         fetchData();
     }, [navigate]);
 
-    // Scroll locking for modals
+    // Kunci scroll saat modal terbuka
     useEffect(() => {
         if (showCreateModal || showDetailModal || deleteModal.show || editModal.show || restrictionModal.show) {
             document.body.style.overflow = 'hidden';
@@ -181,7 +181,7 @@ const AdminDevman = () => {
         const activeProjects = projects.filter(p =>
             p.devManId === devManId && (p.status === 'ONGOING' || p.status === 'HOLD')
         );
-        // Same wording as Resources: ASSIGNED when they are holding a project.
+        // Kalimatnya sama dengan Resources: ASSIGNED jika sedang memegang proyek.
         return activeProjects.length > 0 ? 'ASSIGNED' : 'AVAILABLE';
     };
 
@@ -201,7 +201,7 @@ const AdminDevman = () => {
         const matchesSearch = devMan.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             devMan.email.toLowerCase().includes(searchQuery.toLowerCase());
 
-        // Check availability based on active projects
+        // Periksa ketersediaan berdasarkan proyek aktif
         const devManProjects = getDevManProjects(devMan.userId);
         const hasActiveProjects = devManProjects.length > 0;
         let matchesStatus = true;
@@ -218,7 +218,7 @@ const AdminDevman = () => {
         <div className="flex min-h-screen bg-[#E6F2F1] font-['SF_Pro_Display']">
             <Sidebar />
 
-            {/* Notification Toast */}
+            {/* Notifikasi Toast */}
             <Toast
                 show={notification.show}
                 message={notification.message}
@@ -267,7 +267,7 @@ const AdminDevman = () => {
                     </div>
                 </div>
 
-                {/* Table */}
+                {/* Tabel */}
                 <div className="px-8 pb-8 flex-1 flex flex-col min-h-0">
                     <div className="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col" style={{ maxHeight: 'calc(100vh - 260px)' }}>
                         {loading ? (
@@ -340,7 +340,7 @@ const AdminDevman = () => {
                 </div>
             </div>
 
-            {/* Create DevMan Modal */}
+            {/* Modal Create DevMan */}
             {showCreateModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl w-[500px] animate-scale-in">
@@ -391,7 +391,7 @@ const AdminDevman = () => {
                 </div>
             )}
 
-            {/* Detail Modal */}
+            {/* Modal Detail */}
             {showDetailModal && selectedDevMan && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl w-[600px] animate-scale-in">
@@ -442,7 +442,7 @@ const AdminDevman = () => {
                     </div>
                 </div>
             )}
-            {/* Edit DevMan Modal */}
+            {/* Modal Edit DevMan */}
             {editModal.show && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl w-[500px] animate-scale-in">
@@ -484,7 +484,7 @@ const AdminDevman = () => {
                     </div>
                 </div>
             )}
-            {/* Delete Confirmation Modal */}
+            {/* Modal Konfirmasi Hapus */}
             {deleteModal.show && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fade-in">
                     <div className="bg-[#F5F5F5] rounded-2xl p-8 w-[400px] flex flex-col items-center animate-scale-in">
@@ -515,7 +515,7 @@ const AdminDevman = () => {
                 </div>
             )}
 
-            {/* Restriction Modal */}
+            {/* Modal Pembatasan */}
             {restrictionModal.show && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 animate-in fade-in duration-200">
                     <div className="bg-[#F5F5F5] rounded-2xl p-8 w-[400px] flex flex-col items-center animate-scale-in">

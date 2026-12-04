@@ -22,7 +22,7 @@ const DevmanDashboard = () => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Data states
+    // State data
     const [stats, setStats] = useState({
         totalResources: 0,
         availableResources: 0,
@@ -31,16 +31,16 @@ const DevmanDashboard = () => {
     });
     const [assignmentsEndingSoon, setAssignmentsEndingSoon] = useState([]);
 
-    // Notification state
+    // State notifikasi
     const [notification, setNotification] = useState({ show: false, message: '', closing: false, type: 'success' });
 
-    // Decline modal state
+    // State modal penolakan
     const [declineModal, setDeclineModal] = useState({ show: false, request: null, reason: '' });
 
-    // View Detail modal state
+    // State modal View Detail
     const [viewDetailModal, setViewDetailModal] = useState({ show: false, request: null });
 
-    // Mock data for pending requests (since we don't have request entity yet)
+    // Data tiruan untuk permintaan PENDING (karena entity permintaan belum ada)
     const [pendingRequests, setPendingRequests] = useState([]);
 
     useEffect(() => {
@@ -55,7 +55,7 @@ const DevmanDashboard = () => {
         setUser(JSON.parse(storedUser));
         fetchDashboardData();
 
-        // Refresh data when user returns to dashboard (tab/window focus)
+        // Muat ulang data saat pengguna kembali ke dashboard (fokus tab/jendela)
         const handleFocus = () => {
             fetchDashboardData();
         };
@@ -71,16 +71,16 @@ const DevmanDashboard = () => {
         try {
             setLoading(true);
 
-            // Fetch stats
+            // Ambil statistik
             const statsRes = await api.get('/dashboard/stats');
             setStats(statsRes.data);
 
-            // Fetch assignments ending soon
+            // Ambil penugasan yang akan segera berakhir
             const assignmentsRes = await api.get('/dashboard/assignments-ending-soon?days=1');
             setAssignmentsEndingSoon(assignmentsRes.data);
 
 
-            // Fetch pending requests
+            // Ambil permintaan PENDING
             const requestsRes = await api.get('/requests');
             setPendingRequests(requestsRes.data);
 
@@ -99,27 +99,27 @@ const DevmanDashboard = () => {
 
 
 
-    // Handle Accept action
+    // Tangani aksi Accept
     const handleAccept = (request) => {
         showNotification(`Request for ${request.resource} has been accepted!`);
     };
 
-    // Handle Decline action - open modal
+    // Tangani aksi Decline: buka modal
     const handleDecline = (request) => {
         setDeclineModal({ show: true, request, reason: '' });
     };
 
-    // Submit decline with reason
+    // Kirim penolakan beserta alasannya
     const submitDecline = () => {
         if (declineModal.reason.trim()) {
-            // Here you would send the decline reason to the server
+            // Di sini alasan penolakan dikirim ke server
             console.log('Declined:', declineModal.request, 'Reason:', declineModal.reason);
             setDeclineModal({ show: false, request: null, reason: '' });
             showNotification(`Request has been declined.`, 'error');
         }
     };
 
-    // Show notification
+    // Tampilkan notifikasi
     const showNotification = (message, type = 'success') => {
         setNotification({ show: true, message, closing: false, type });
         setTimeout(() => {
@@ -130,7 +130,7 @@ const DevmanDashboard = () => {
         }, 4000);
     };
 
-    // Close notification
+    // Tutup notifikasi
     const closeNotification = () => {
         setNotification(prev => ({ ...prev, closing: true }));
         setTimeout(() => {
@@ -138,7 +138,7 @@ const DevmanDashboard = () => {
         }, 300);
     };
 
-    // Body scroll locking
+    // Kunci scroll halaman
     useEffect(() => {
         if (viewDetailModal.show || declineModal.show) {
             document.body.style.overflow = 'hidden';
@@ -163,7 +163,7 @@ const DevmanDashboard = () => {
             {/* Sidebar */}
             <Sidebar />
 
-            {/* Toast Notification */}
+            {/* Notifikasi Toast */}
             <Toast
                 show={notification.show}
                 message={notification.message}
@@ -172,7 +172,7 @@ const DevmanDashboard = () => {
                 closing={notification.closing}
             />
 
-            {/* Decline Reason Modal */}
+            {/* Modal Alasan Penolakan */}
             {declineModal.show && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center"
@@ -215,7 +215,7 @@ const DevmanDashboard = () => {
                 </div>
             )}
 
-            {/* View Detail Modal */}
+            {/* Modal View Detail */}
             {viewDetailModal.show && viewDetailModal.request && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center"
@@ -246,10 +246,10 @@ const DevmanDashboard = () => {
                             </button>
                         </div>
 
-                        {/* ASSIGN Type Modal */}
+                        {/* Modal Tipe ASSIGN */}
                         {viewDetailModal.request.type === 'ASSIGN' && (
                             <>
-                                {/* Resource Info */}
+                                {/* Info Resource */}
                                 <div className="space-y-3 mb-6">
                                     <div className="flex items-center gap-3">
                                         <User className="w-5 h-5 text-gray-500" />
@@ -279,7 +279,7 @@ const DevmanDashboard = () => {
 
                                 <div className="border-t border-gray-300 my-4"></div>
 
-                                {/* Assignment Details */}
+                                {/* Rincian Penugasan */}
                                 <div className="mb-4">
                                     <div className="flex items-center gap-3 mb-2">
                                         <Calendar className="w-5 h-5 text-gray-500" />
@@ -293,10 +293,10 @@ const DevmanDashboard = () => {
                             </>
                         )}
 
-                        {/* EXTEND Type Modal */}
+                        {/* Modal Tipe EXTEND */}
                         {viewDetailModal.request.type === 'EXTEND' && (
                             <>
-                                {/* Resource Info */}
+                                {/* Info Resource */}
                                 <div className="space-y-3 mb-6">
                                     <div className="flex items-center gap-3">
                                         <User className="w-5 h-5 text-gray-500" />
@@ -326,7 +326,7 @@ const DevmanDashboard = () => {
 
                                 <div className="border-t border-gray-300 my-4"></div>
 
-                                {/* Proposed Changes */}
+                                {/* Perubahan yang Diajukan */}
                                 <div className="mb-4">
                                     <div className="flex items-center gap-3 mb-2">
                                         <Calendar className="w-5 h-5 text-gray-500" />
@@ -343,7 +343,7 @@ const DevmanDashboard = () => {
                                     </div>
                                 </div>
 
-                                {/* Reason from DevMan */}
+                                {/* Alasan dari DevMan */}
                                 <div className="mb-6">
                                     <div className="flex items-center gap-3 mb-2">
                                         <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -358,10 +358,10 @@ const DevmanDashboard = () => {
                             </>
                         )}
 
-                        {/* RELEASE Type Modal */}
+                        {/* Modal Tipe RELEASE */}
                         {viewDetailModal.request.type === 'RELEASE' && (
                             <>
-                                {/* Resource Info */}
+                                {/* Info Resource */}
                                 <div className="space-y-3 mb-6">
                                     <div className="flex items-center gap-3">
                                         <User className="w-5 h-5 text-gray-500" />
@@ -391,7 +391,7 @@ const DevmanDashboard = () => {
 
                                 <div className="border-t border-gray-300 my-4"></div>
 
-                                {/* Proposed Changes */}
+                                {/* Perubahan yang Diajukan */}
                                 <div className="mb-4">
                                     <div className="flex items-center gap-3 mb-2">
                                         <Calendar className="w-5 h-5 text-gray-500" />
@@ -408,7 +408,7 @@ const DevmanDashboard = () => {
                                     </div>
                                 </div>
 
-                                {/* Reason from DevMan */}
+                                {/* Alasan dari DevMan */}
                                 <div className="mb-6">
                                     <div className="flex items-center gap-3 mb-2">
                                         <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -423,10 +423,10 @@ const DevmanDashboard = () => {
                             </>
                         )}
 
-                        {/* PROJECT Type Modal */}
+                        {/* Modal Tipe PROJECT */}
                         {viewDetailModal.request.type === 'PROJECT' && (
                             <>
-                                {/* Requester Info */}
+                                {/* Info Pengaju */}
                                 <div className="space-y-3 mb-6">
                                     <div className="flex items-center gap-3">
                                         <User className="w-5 h-5 text-gray-500" />
@@ -444,7 +444,7 @@ const DevmanDashboard = () => {
 
                                 <div className="border-t border-gray-300 my-4"></div>
 
-                                {/* Project Profile */}
+                                {/* Profil Proyek */}
                                 <div className="mb-4">
                                     <div className="flex items-center gap-3 mb-2">
                                         <Folder className="w-5 h-5 text-gray-500" />
@@ -456,7 +456,7 @@ const DevmanDashboard = () => {
                                     </div>
                                 </div>
 
-                                {/* Description */}
+                                {/* Deskripsi */}
                                 <div className="mb-4">
                                     <div className="flex items-center gap-3 mb-2">
                                         <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -469,7 +469,7 @@ const DevmanDashboard = () => {
                                     </p>
                                 </div>
 
-                                {/* Resource Plan */}
+                                {/* Rencana Resource */}
                                 <div className="mb-6">
                                     <div className="flex items-center gap-3 mb-2">
                                         <Users className="w-5 h-5 text-gray-500" />
@@ -491,7 +491,7 @@ const DevmanDashboard = () => {
                             </>
                         )}
 
-                        {/* Action Buttons */}
+                        {/* Tombol Aksi */}
                         <div className="flex items-center justify-end pt-4" style={{ borderTop: '1px solid #D3D3D3', marginLeft: '-24px', marginRight: '-24px', paddingLeft: '24px', paddingRight: '24px' }}>
                             <button
                                 onClick={() => setViewDetailModal({ show: false, request: null })}
@@ -506,14 +506,14 @@ const DevmanDashboard = () => {
             )
             }
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] p-8">
-                {/* Page Title */}
+                {/* Judul Halaman */}
                 <h1 className="text-4xl font-bold text-gray-800 mb-8" style={{ fontFamily: 'SF Pro Display' }}>Dashboard</h1>
 
-                {/* Stats Cards */}
+                {/* Kartu Statistik */}
                 <div className="grid grid-cols-4 gap-4 mb-8">
-                    {/* Total Resources */}
+                    {/* Total Resource */}
                     <div
                         className="rounded-xl p-5"
                         style={{
@@ -533,7 +533,7 @@ const DevmanDashboard = () => {
                         <p className="text-5xl font-bold text-black">{stats.totalResources}</p>
                     </div>
 
-                    {/* Active Assignment */}
+                    {/* Penugasan Aktif */}
                     <div
                         className="rounded-xl p-5"
                         style={{
@@ -553,7 +553,7 @@ const DevmanDashboard = () => {
                         <p className="text-5xl font-bold text-black">{stats.totalResources - stats.availableResources}</p>
                     </div>
 
-                    {/* Total Projects */}
+                    {/* Total Proyek */}
                     <div
                         className="rounded-xl p-5"
                         style={{
@@ -574,7 +574,7 @@ const DevmanDashboard = () => {
                     </div>
 
 
-                    {/* Pending Request */}
+                    {/* Permintaan PENDING */}
                     <div
                         className="rounded-xl p-5"
                         style={{
@@ -595,7 +595,7 @@ const DevmanDashboard = () => {
                     </div>
                 </div>
 
-                {/* Pending Request Title */}
+                {/* Judul Permintaan PENDING */}
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-2xl font-bold text-gray-800" style={{ fontFamily: 'SF Pro Display' }}>Pending Request</h2>
                     <button
@@ -607,7 +607,7 @@ const DevmanDashboard = () => {
                     </button>
                 </div>
 
-                {/* Pending Request Cards */}
+                {/* Kartu Permintaan PENDING */}
                 <div className="bg-white rounded-xl shadow-sm p-6 mb-8 overflow-hidden">
                     <div className="grid grid-cols-2 gap-4 overflow-y-auto pr-2 custom-scrollbar">
                         {pendingRequests.length === 0 ? (
@@ -656,9 +656,9 @@ const DevmanDashboard = () => {
                     </div>
                 </div>
 
-                {/* Bottom Section */}
+                {/* Bagian Bawah */}
                 <div className="grid grid-cols-1 gap-6">
-                    {/* Assignments Ending Soon */}
+                    {/* Penugasan yang Segera Berakhir */}
                     <div>
                         <h2 className="text-2xl font-bold text-gray-800 mb-4" style={{ fontFamily: 'SF Pro Display' }}>Assignments Ending Soon</h2>
                         <div className="bg-white rounded-xl shadow-sm p-6 overflow-hidden">

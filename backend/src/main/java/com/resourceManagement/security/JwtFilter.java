@@ -28,7 +28,7 @@ public class JwtFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        // Skip JWT filter for public endpoints
+        // Lewati filter JWT untuk endpoint publik
         String path = request.getRequestURI();
         if (path.startsWith("/api/auth/")) {
             filterChain.doFilter(request, response);
@@ -64,7 +64,7 @@ public class JwtFilter extends OncePerRequestFilter {
                             .setAuthentication(authentication);
                 }
             } catch (Exception e) {
-                // Invalid token - continue without authentication
+                // Token tidak valid, lanjutkan tanpa autentikasi
                 SecurityContextHolder.clearContext();
             }
         }

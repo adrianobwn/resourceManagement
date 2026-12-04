@@ -4,7 +4,7 @@ const StatusBadge = ({ status, className = '' }) => {
     const getStatusStyle = (statusName) => {
         const upperStatus = statusName?.toUpperCase();
 
-        // Green Group
+        // Kelompok hijau
         if (['ONGOING', 'APPROVED', 'ACTIVE', 'AVAILABLE', 'ASSIGN'].includes(upperStatus)) {
             return {
                 color: '#06D001',
@@ -13,7 +13,7 @@ const StatusBadge = ({ status, className = '' }) => {
             };
         }
 
-        // Orange Group
+        // Kelompok oranye
         if (['HOLD', 'EXTEND'].includes(upperStatus)) {
             return {
                 color: '#F97316',
@@ -22,7 +22,7 @@ const StatusBadge = ({ status, className = '' }) => {
             };
         }
 
-        // Red Group - Including 'RELEASED' and 'EXPIRED' based on typical usage context alongside user's 'RELEASE'
+        // Kelompok merah, termasuk 'RELEASED' dan 'EXPIRED' sesuai pemakaian yang lazim bersama 'RELEASE'
         if (['CLOSED', 'REJECTED', 'RELEASE', 'RELEASED', 'ASSIGNED', 'UNAVAILABLE', 'EXPIRED'].includes(upperStatus)) {
             return {
                 color: '#FF0000',
@@ -31,7 +31,7 @@ const StatusBadge = ({ status, className = '' }) => {
             };
         }
 
-        // Yellow Group
+        // Kelompok kuning
         if (['PENDING'].includes(upperStatus)) {
             return {
                 color: '#FBCD3F',
@@ -40,7 +40,7 @@ const StatusBadge = ({ status, className = '' }) => {
             };
         }
 
-        // Blue Group
+        // Kelompok biru
         if (['PROJECT'].includes(upperStatus)) {
             return {
                 color: '#0059FF',
@@ -49,7 +49,7 @@ const StatusBadge = ({ status, className = '' }) => {
             };
         }
 
-        // Default (Blue-ish fallback if needed, or keeping previous default)
+        // Bawaan (kebiruan jika diperlukan, atau tetap bawaan sebelumnya)
         return {
             color: '#000000',
             borderColor: '#000000',

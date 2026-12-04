@@ -34,9 +34,9 @@ public class UserService {
     private final com.resourceManagement.repository.NotificationRepository notificationRepository;
 
     /**
-     * Promotes a Resource into a DevMan account. The person stops being a Resource:
-     * their row is removed and any active assignment is released first, so nobody
-     * stays on a project they no longer belong to.
+     * Mengangkat Resource menjadi akun DevMan. Orang tersebut tidak lagi menjadi Resource:
+     * barisnya dihapus dan penugasan aktifnya dilepas lebih dulu, sehingga tidak ada yang
+     * tertinggal di proyek yang bukan bagiannya lagi.
      */
     @org.springframework.transaction.annotation.Transactional
     public void assignDevMan(com.resourceManagement.dto.user.AssignDevManRequest request) {
@@ -49,7 +49,7 @@ public class UserService {
 
         User performedBy = currentUser();
 
-        // Release every active assignment before the resource disappears.
+        // Lepas semua penugasan aktif sebelum resource dihapus.
         List<com.resourceManagement.model.entity.ResourceAssignment> active = assignmentRepository
                 .findByResource_ResourceId(resource.getResourceId())
                 .stream()
@@ -66,7 +66,7 @@ public class UserService {
             notificationService.notifyAllAdmins(
                     com.resourceManagement.model.enums.NotificationType.APPROVAL_RESULT, message);
 
-            // The project's own DevMan needs to know their member is gone.
+            // DevMan pemilik proyek perlu tahu bahwa anggotanya sudah keluar.
             if (project.getDevMan() != null) {
                 notificationService.createNotification(project.getDevMan(),
                         com.resourceManagement.model.enums.NotificationType.APPROVAL_RESULT, message);
@@ -82,7 +82,7 @@ public class UserService {
                 .build();
         userRepository.saveAndFlush(devMan);
 
-        // Anyone mentored by this person loses their RM; admin must pick a new one.
+        // Siapa pun yang dibimbing orang ini kehilangan RM-nya; Admin harus memilih yang baru.
         resourceRepository.findAll().stream()
                 .filter(r -> r.getReportingManager() != null
                         && r.getReportingManager().getResourceId().equals(resource.getResourceId()))
@@ -91,8 +91,8 @@ public class UserService {
                     resourceRepository.saveAndFlush(r);
                 });
 
-        // Everything pointing at this resource has to go first, otherwise Hibernate
-        // flushes a reference to a row that is on its way out.
+        // Semua yang merujuk ke resource ini harus dihapus lebih dulu, jika tidak Hibernate
+        // akan menyimpan rujukan ke baris yang sedang dihapus.
         historyLogRepository.deleteByResource_ResourceId(resource.getResourceId());
         projectRequestResourceRepository.deleteByResource_ResourceId(resource.getResourceId());
         assignmentRequestRepository.deleteByResource_ResourceId(resource.getResourceId());
@@ -139,7 +139,7 @@ public class UserService {
             User savedPm = userRepository.saveAndFlush(pm);
             System.out.println("DevMan successfully saved to DB.");
 
-            // Log activity
+            // Catat aktivitas
             String currentPrincipalName = SecurityContextHolder.getContext().getAuthentication().getName();
             User performedBy = userRepository.findByEmail(currentPrincipalName)
                     .orElseThrow(() -> new RuntimeException("Current user not found"));
@@ -179,16 +179,16 @@ public class UserService {
                     "Cannot delete DevMan associated with existing projects. Please reassign or delete the projects first.");
         }
 
-        // Delete user's requests (as requester)
+        // Hapus permintaan milik pengguna (sebagai pengaju)
         assignmentRequestRepository.deleteByRequester_UserId(userId);
 
-        // Delete history logs performed by this user
+        // Hapus catatan aktivitas yang dilakukan pengguna ini
         historyLogRepository.deleteByPerformedBy_UserId(userId);
 
-        // Delete notifications addressed to this user
+        // Hapus notifikasi yang ditujukan kepada pengguna ini
         notificationRepository.deleteByRecipient_UserId(userId);
 
-        // Log deletion
+        // Catat penghapusan
         String currentPrincipalName = SecurityContextHolder.getContext().getAuthentication().getName();
         User performedBy = userRepository.findByEmail(currentPrincipalName)
                 .orElseThrow(() -> new RuntimeException("Current user not found"));
@@ -215,7 +215,7 @@ public class UserService {
 
         userRepository.save(user);
 
-        // Log activity
+        // Catat aktivitas
         String currentPrincipalName = SecurityContextHolder.getContext().getAuthentication().getName();
         User performedBy = userRepository.findByEmail(currentPrincipalName)
                 .orElseThrow(() -> new RuntimeException("Current user not found"));

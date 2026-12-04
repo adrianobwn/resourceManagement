@@ -13,7 +13,7 @@ import DevmanActivities from './pages/DevmanActivities';
 import AdminNotifications from './pages/AdminNotifications';
 import DevmanNotifications from './pages/DevmanNotifications';
 
-// Role Checker Helper
+// Fungsi bantu pemeriksa role
 const useUserRole = () => {
   const userStr = localStorage.getItem('user');
   let isDevman = false;
@@ -33,7 +33,7 @@ const useUserRole = () => {
   return { isDevman };
 };
 
-// Wrappers
+// Pembungkus
 const DashboardWrapper = () => {
   const { isDevman } = useUserRole();
   return isDevman ? <DevmanDashboard /> : <AdminDashboard />;

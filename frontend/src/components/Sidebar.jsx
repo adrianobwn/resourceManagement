@@ -10,8 +10,8 @@ const Sidebar = () => {
     const [unreadCount, setUnreadCount] = useState(0);
     const [notifCount, setNotifCount] = useState(0);
 
-    // The page you are looking at counts as read, so its badge is hidden immediately
-    // instead of waiting for the next poll to catch up with the server.
+    // Halaman yang sedang dibuka dianggap sudah dibaca, jadi badge-nya langsung disembunyikan
+    // tanpa menunggu polling berikutnya menyusul server.
     const notifBadge = location.pathname === '/notifications' ? 0 : notifCount;
     const activitiesBadge = location.pathname === '/activities' ? 0 : unreadCount;
 
@@ -20,7 +20,7 @@ const Sidebar = () => {
         user.userType.toUpperCase().includes('MANAGER')
     );
 
-    // Define sections based on user role
+    // Tentukan bagian menu menurut role pengguna
     const getSections = () => {
         const sections = [
             {
@@ -93,7 +93,7 @@ const Sidebar = () => {
 
     const isActive = (path) => location.pathname === path;
 
-    // Unread notification badge, for both Admin and DevMan.
+    // Badge notifikasi belum dibaca, untuk Admin dan DevMan.
     useEffect(() => {
         const fetchUnreadCount = async () => {
             try {
@@ -106,7 +106,7 @@ const Sidebar = () => {
         };
 
         fetchUnreadCount();
-        // ponytail: polling every 30s, swap for websockets if it ever needs to be instant
+        // ponytail: polling tiap 30 detik, ganti dengan websocket jika harus seketika
         const interval = setInterval(fetchUnreadCount, 30000);
         return () => clearInterval(interval);
     }, [location.pathname]);
@@ -124,7 +124,7 @@ const Sidebar = () => {
                     />
                 </div>
 
-                {/* Menu Sections */}
+                {/* Bagian Menu */}
                 <nav className="mt-4 px-4 overflow-y-auto custom-scrollbar" style={{ maxHeight: 'calc(100vh - 180px)' }}>
                     {getSections().map((section, idx) => (
                         <div key={section.title} className={idx !== 0 ? 'mt-6' : ''}>
@@ -159,7 +159,7 @@ const Sidebar = () => {
                 </nav>
             </div>
 
-            {/* User Profile */}
+            {/* Profil Pengguna */}
             <div className="p-4 mb-4">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">

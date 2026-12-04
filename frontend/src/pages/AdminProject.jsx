@@ -17,7 +17,7 @@ const AdminProject = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState('All');
 
-    // Modal states
+    // State modal
     const [showNewProjectModal, setShowNewProjectModal] = useState(false);
     const [newProject, setNewProject] = useState({
         projectName: '',
@@ -25,14 +25,14 @@ const AdminProject = () => {
         devManId: ''
     });
 
-    // Notification state
+    // State notifikasi
     const [notification, setNotification] = useState({ show: false, message: '', closing: false, type: 'success' });
 
-    // Delete Confirmation State
+    // State konfirmasi hapus
     const [deleteModal, setDeleteModal] = useState({ show: false, project: null });
     const [restrictionModal, setRestrictionModal] = useState({ show: false, message: '', title: '' });
 
-    // Edit Modal State
+    // State modal Edit
     const [editModal, setEditModal] = useState({
         show: false,
         project: null,
@@ -55,13 +55,13 @@ const AdminProject = () => {
         fetchPmList();
     }, [navigate]);
 
-    // Handle deep-linking from dashboard
+    // Tangani deep link dari dashboard
     useEffect(() => {
         if (!loading && projects.length > 0 && location.state?.openProjectId) {
             const projectToOpen = projects.find(p => String(p.projectId) === String(location.state.openProjectId));
             if (projectToOpen) {
                 handleViewDetail(projectToOpen);
-                // Clear state so it doesn't reopen on refresh
+                // Bersihkan state supaya tidak terbuka lagi saat halaman dimuat ulang
                 navigate(location.pathname, { replace: true, state: {} });
             }
         }
@@ -93,7 +93,7 @@ const AdminProject = () => {
         }
     };
 
-    // Detail modal state
+    // State modal Detail
     const [showDetailModal, setShowDetailModal] = useState(false);
     const [selectedProject, setSelectedProject] = useState(null);
     const [projectResources, setProjectResources] = useState([]);
@@ -101,7 +101,7 @@ const AdminProject = () => {
     const [loadingResources, setLoadingResources] = useState(false);
     const [pendingRequests, setPendingRequests] = useState([]);
 
-    // Extend/Release Action states (for direct Admin actions)
+    // State aksi Extend/Release (untuk tindakan langsung Admin)
     const [showExtendModal, setShowExtendModal] = useState(false);
     const [showReleaseModal, setShowReleaseModal] = useState(false);
     const [selectedResourceForAction, setSelectedResourceForAction] = useState(null);
@@ -109,7 +109,7 @@ const AdminProject = () => {
     const [actionReason, setActionReason] = useState('');
     const [minDate, setMinDate] = useState('');
 
-    // Body scroll locking
+    // Kunci scroll halaman
     useEffect(() => {
         if (showNewProjectModal || showDetailModal || deleteModal.show || editModal.show || restrictionModal.show) {
             document.body.style.overflow = 'hidden';
@@ -125,7 +125,7 @@ const AdminProject = () => {
     const handleOpenExtendModal = (resource) => {
         setSelectedResourceForAction(resource);
 
-        // Calculate min date based on current End Date
+        // Hitung tanggal minimum berdasarkan tanggal akhir saat ini
         const currentEndDate = new Date(resource.endDate);
         const nextDay = new Date(currentEndDate);
         nextDay.setDate(currentEndDate.getDate() + 1);
@@ -179,10 +179,10 @@ const AdminProject = () => {
             showNotification('Resource released successfully!', 'success');
             setShowReleaseModal(false);
 
-            // Refresh modal resources
+            // Muat ulang resource pada modal
             fetchProjectResources(selectedProject.projectId);
 
-            // Refresh project list and update selected project
+            // Muat ulang daftar proyek dan perbarui proyek terpilih
             const updatedProjects = await fetchProjects();
             const updatedCurrentProject = updatedProjects.find(p => p.projectId === selectedProject.projectId);
             if (updatedCurrentProject) {
@@ -199,17 +199,17 @@ const AdminProject = () => {
         try {
             setLoadingResources(true);
 
-            // Fetch resources (required)
+            // Ambil resource (wajib)
             const resourcesResponse = await api.get(`/projects/${projectId}/resources`);
             setProjectResources(resourcesResponse.data);
 
-            // Fetch pending requests (optional - don't fail if this endpoint has issues)
+            // Ambil permintaan PENDING (opsional, jangan gagal jika endpoint ini bermasalah)
             try {
                 const pendingResponse = await api.get(`/requests/project/${projectId}/pending`);
                 setPendingRequests(pendingResponse.data);
             } catch (pendingError) {
                 console.warn('Failed to fetch pending requests, continuing without them:', pendingError);
-                setPendingRequests([]); // Set to empty array if fetch fails
+                setPendingRequests([]); // Isi array kosong jika pengambilan gagal
             }
         } catch (error) {
             console.error('Error fetching project resources:', error);
@@ -266,7 +266,7 @@ const AdminProject = () => {
     };
 
     const handleDeleteClick = (project) => {
-        // Check if project has any active resources (memberCount > 0)
+        // Periksa apakah proyek masih punya resource aktif (memberCount > 0)
         if (project.memberCount > 0) {
             setRestrictionModal({
                 show: true,
@@ -372,7 +372,7 @@ const AdminProject = () => {
         <div className="flex min-h-screen bg-[#E6F2F1] font-['SF_Pro_Display']">
             <Sidebar />
 
-            {/* Notification Toast */}
+            {/* Notifikasi Toast */}
             <Toast
                 show={notification.show}
                 message={notification.message}
@@ -381,14 +381,14 @@ const AdminProject = () => {
                 closing={notification.closing}
             />
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] flex flex-col h-screen overflow-hidden bg-[#E6F2F1]">
                 <div className="p-8 pb-4">
                     <h1 className="text-4xl font-bold text-gray-800 mb-6">Admin Projects</h1>
 
                     {/* Toolbar */}
                     <div className="flex items-center justify-between mb-6">
-                        {/* Left: Search */}
+                        {/* Kiri: Pencarian */}
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                             <input
@@ -400,7 +400,7 @@ const AdminProject = () => {
                             />
                         </div>
 
-                        {/* Right: Filters & Actions */}
+                        {/* Kanan: Filter dan Aksi */}
                         <div className="flex items-center gap-4">
                             <div className="flex bg-white rounded-lg p-1 shadow-sm border border-gray-100">
                                 {filterTabs.map(tab => (
@@ -424,7 +424,7 @@ const AdminProject = () => {
                     </div>
                 </div>
 
-                {/* Project List */}
+                {/* Daftar Proyek */}
                 <div className="px-8 pb-8 flex-1 overflow-y-auto">
                     <div className="grid grid-cols-1 gap-4">
                         {loading ? (
@@ -488,12 +488,12 @@ const AdminProject = () => {
                     </div>
                 </div>
 
-                {/* Detail Modal Container - Wraps both Project Detail and Action Modals */}
+                {/* Kontainer Modal Detail: membungkus modal Project Detail dan modal aksi */}
                 {
                     showDetailModal && selectedProject && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-auto animate-fade-in">
                             <div className="flex items-start gap-6 transition-all duration-300 min-w-min">
-                                {/* Project Detail Modal */}
+                                {/* Modal Detail Proyek */}
                                 <div className="bg-white rounded-2xl p-8 w-[800px] flex-shrink-0 relative shadow-xl">
                                     <button onClick={() => setShowDetailModal(false)} className="absolute top-6 right-6 text-gray-400 hover:text-gray-600">
                                         <X className="w-6 h-6" />
@@ -542,13 +542,13 @@ const AdminProject = () => {
                                                                 <td className="px-6 py-6 text-center">
                                                                     <div className="flex justify-center gap-2">
                                                                         {res.status === 'RELEASED' ? (
-                                                                            // Show dash for released assignments
+                                                                            // Tampilkan tanda strip untuk penugasan yang sudah dilepas
                                                                             <span className="text-gray-400 text-xs font-bold">-</span>
                                                                         ) : pendingRequests.some(req => req.assignmentId && String(req.assignmentId) === String(res.assignmentId)) ? (
-                                                                            // Show "Pending" badge if there's any pending request for this assignment
+                                                                            // Tampilkan badge "Pending" jika ada permintaan PENDING pada penugasan ini
                                                                             <StatusBadge status="PENDING" className="text-[10px]" />
                                                                         ) : res.status === 'ACTIVE' ? (
-                                                                            // Show buttons only if ACTIVE and no pending requests
+                                                                            // Tampilkan tombol hanya jika ACTIVE dan tidak ada permintaan PENDING
                                                                             <>
                                                                                 <button onClick={() => handleOpenExtendModal(res)} className="px-4 py-1.5 rounded-full bg-[#FFEEDD] text-[#F97316] font-bold text-[10px] border border-[#F97316] hover:bg-[#F97316]/20" style={{ fontFamily: "SF Pro Display" }}>EXTEND</button>
                                                                                 <button onClick={() => handleOpenReleaseModal(res)} className="px-4 py-1.5 rounded-full bg-[#FFDDEE] text-[#FF0000] font-bold text-[10px] border border-[#FF0000] hover:bg-[#FF0000]/20" style={{ fontFamily: "SF Pro Display" }}>RELEASE</button>
@@ -565,7 +565,7 @@ const AdminProject = () => {
                                     )}
                                 </div>
 
-                                {/* Extend/Release Actions - Rendered Side-by-Side */}
+                                {/* Aksi Extend/Release, ditampilkan berdampingan */}
                                 {(showExtendModal || showReleaseModal) && (
                                     <div className="w-[400px] h-fit bg-[#F5F5F5] shadow-2xl rounded-3xl p-6 flex flex-col animate-scale-in">
 
@@ -685,7 +685,7 @@ const AdminProject = () => {
                     )
                 }
 
-                {/* New Project Modal */}
+                {/* Modal Proyek Baru */}
                 {
                     showNewProjectModal && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fade-in">
@@ -699,7 +699,7 @@ const AdminProject = () => {
 
                                 <h2 className="text-3xl font-bold text-black mb-8" style={{ fontFamily: 'SF Pro Display' }}>New Project</h2>
 
-                                {/* Line below title */}
+                                {/* Garis di bawah judul */}
                                 <div className="border-b border-gray-300 mb-8"></div>
 
                                 <div className="space-y-6 mb-8">
@@ -747,7 +747,7 @@ const AdminProject = () => {
                                     </div>
                                 </div>
 
-                                {/* Line above buttons */}
+                                {/* Garis di atas tombol */}
                                 <div className="border-t border-gray-300 mt-8 pt-6">
                                     <div className="flex justify-end gap-4">
                                         <button
@@ -771,7 +771,7 @@ const AdminProject = () => {
                     )
                 }
 
-                {/* Edit Project Modal */}
+                {/* Modal Edit Proyek */}
                 {editModal.show && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fade-in">
                         <div className="bg-[#F5F5F5] rounded-2xl p-8 w-[600px] relative animate-scale-in">
@@ -784,7 +784,7 @@ const AdminProject = () => {
 
                             <h2 className="text-3xl font-bold text-black mb-8" style={{ fontFamily: 'SF Pro Display' }}>Edit Project</h2>
 
-                            {/* Line below title */}
+                            {/* Garis di bawah judul */}
                             <div className="border-b border-gray-300 mb-8"></div>
 
                             <div className="space-y-6 mb-8">
@@ -841,7 +841,7 @@ const AdminProject = () => {
                                 </div>
                             </div>
 
-                            {/* Line above buttons */}
+                            {/* Garis di atas tombol */}
                             <div className="border-t border-gray-300 mt-8 pt-6">
                                 <div className="flex justify-end gap-4">
                                     <button
@@ -864,7 +864,7 @@ const AdminProject = () => {
                         </div>
                     </div>
                 )}
-                {/* Delete Confirmation Modal */}
+                {/* Modal Konfirmasi Hapus */}
                 {
                     deleteModal.show && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fade-in">
@@ -897,7 +897,7 @@ const AdminProject = () => {
                     )
                 }
 
-                {/* Restriction Modal */}
+                {/* Modal Pembatasan */}
                 {restrictionModal.show && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 animate-in fade-in duration-200">
                         <div className="bg-[#F5F5F5] rounded-2xl p-8 w-[400px] flex flex-col items-center animate-scale-in">

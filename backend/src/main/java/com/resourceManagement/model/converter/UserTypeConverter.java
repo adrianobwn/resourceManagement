@@ -5,8 +5,8 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 /**
- * Converter for UserType enum to handle legacy "PM" values in database
- * Automatically converts "PM" to "DEV_MANAGER" when reading from database
+ * Converter enum UserType untuk menangani nilai lama "PM" di basis data
+ * Mengubah "PM" menjadi "DEV_MANAGER" secara otomatis saat dibaca dari basis data
  */
 @Converter(autoApply = true)
 public class UserTypeConverter implements AttributeConverter<UserType, String> {
@@ -25,12 +25,12 @@ public class UserTypeConverter implements AttributeConverter<UserType, String> {
             return null;
         }
         
-        // Backward compatibility: Convert old PM to DEV_MANAGER
+        // Kompatibilitas mundur: ubah PM lama menjadi DEV_MANAGER
         if ("PM".equals(dbData)) {
             return UserType.DEV_MANAGER;
         }
         
-        // Backward compatibility: Convert old ADMIN to Admin
+        // Kompatibilitas mundur: ubah ADMIN lama menjadi Admin
         if ("ADMIN".equals(dbData)) {
             return UserType.Admin;
         }

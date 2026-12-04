@@ -25,7 +25,7 @@ public class ResourceController {
         return ResponseEntity.ok(resources);
     }
 
-    /** Declared before /{resourceId} so the literal path is not swallowed by it. */
+    /** Dideklarasikan sebelum /{resourceId} agar path literal ini tidak tertangkap olehnya. */
     @GetMapping("/reporting-managers")
     public ResponseEntity<List<ResourceResponse>> getReportingManagerCandidates() {
         return ResponseEntity.ok(resourceService.getReportingManagerCandidates());

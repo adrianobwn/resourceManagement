@@ -34,7 +34,7 @@ const AdminResources = () => {
         level: 'ABT',
         reportingManagerId: ''
     });
-    // Only resources above ABT can mentor, so the backend hands back that subset.
+    // Hanya resource di atas ABT yang boleh menjadi mentor, jadi backend mengembalikan kelompok itu saja.
     const [rmCandidates, setRmCandidates] = useState([]);
 
     const [assignmentData, setAssignmentData] = useState({
@@ -47,7 +47,7 @@ const AdminResources = () => {
     const [hoveredProject, setHoveredProject] = useState(null);
     const [projects, setProjects] = useState([]);
 
-    // Tooltip state
+    // State tooltip
     const [tooltipState, setTooltipState] = useState({
         show: false,
         x: 0,
@@ -55,7 +55,7 @@ const AdminResources = () => {
         data: null
     });
 
-    // Body scroll locking
+    // Kunci scroll halaman
     useEffect(() => {
         if (addResourceModal.show || assignModal.show || trackRecordModal.show || deleteModal.show || editModal.show || restrictionModal.show) {
             document.body.style.overflow = 'hidden';
@@ -116,73 +116,63 @@ const AdminResources = () => {
     };
 
     useEffect(() => {
-        // Start with all resources
-        let result = resources.map(r => ({ ...r })); // create shallow copy
+        // Mulai dengan semua resource
+        let result = resources.map(r => ({ ...r })); // buat salinan dangkal
 
-        // 1. apply DATE FILTER first to determine status/availability on that specific date
+        // 1. terapkan FILTER TANGGAL lebih dulu untuk menentukan status/ketersediaan pada tanggal tersebut
         if (dateFilter) {
             const selectedDate = new Date(dateFilter);
             selectedDate.setHours(0, 0, 0, 0);
 
             result = result.map(resource => {
-                // Check if resource has an active assignment on the selected date
+                // Periksa apakah resource punya penugasan aktif pada tanggal terpilih
                 const activeAssignmentOnDate = resource.currentAssignments?.find(assignment => {
                     const start = new Date(assignment.startDate);
                     start.setHours(0, 0, 0, 0);
                     const end = new Date(assignment.endDate);
                     end.setHours(0, 0, 0, 0);
 
-                    // Check if selected date is within range [start, end]
-                    // Also check assignmentStatus if needed, but usually date range + ACTIVE status is enough
-                    // Assuming we only care about 'ACTIVE' assignments or similar. 
-                    // If the backend returns all history, we should check status too.
+                    // Periksa apakah tanggal terpilih berada dalam rentang [mulai, selesai]
+                    // Periksa juga assignmentStatus jika perlu, tetapi biasanya rentang tanggal dan status ACTIVE sudah cukup
+                    // Anggap hanya penugasan 'ACTIVE' atau sejenisnya yang dipakai. 
+                    // Jika backend mengembalikan seluruh riwayat, statusnya juga perlu diperiksa.
                     return selectedDate >= start && selectedDate <= end && assignment.assignmentStatus === 'ACTIVE';
                 });
 
                 if (activeAssignmentOnDate) {
                     return {
                         ...resource,
-                        status: 'ASSIGNED',
-                        // Store the role for this specific date for role filtering later
-                        _dateSpecificRole: activeAssignmentOnDate.projectRole
+                        status: 'ASSIGNED'
                     };
                 } else {
                     return {
                         ...resource,
-                        status: 'AVAILABLE',
-                        _dateSpecificRole: null
+                        status: 'AVAILABLE'
                     };
                 }
             });
         }
 
-        // 2. Filter by status
+        // 2. Saring menurut status
         if (activeFilter !== 'all') {
             result = result.filter(
                 (r) => r.status.toLowerCase() === activeFilter.toLowerCase()
             );
         }
 
-        // 3. Filter by search query
+        // 3. Saring menurut kata pencarian
         if (searchQuery) {
             result = result.filter((r) =>
                 r.resourceName.toLowerCase().includes(searchQuery.toLowerCase())
             );
         }
 
-        // 4. Filter by role
+        // 4. Saring menurut role: seluruh riwayat, jadi mantan pemegang role (termasuk yang available) tetap muncul
         if (roleFilter !== 'all') {
-            result = result.filter((r) => {
-                // If date is selected, use the specific role determined above
-                if (dateFilter) {
-                    return r._dateSpecificRole === roleFilter;
-                }
-
-                // Fallback to original logic: check any current assignment
-                return currentAssignments(r.currentAssignments).some(
-                    (assignment) => assignment.projectRole === roleFilter
-                );
-            });
+            result = result.filter((r) =>
+                // currentAssignments dari API berisi seluruh riwayat penugasan
+                r.currentAssignments?.some((assignment) => assignment.projectRole === roleFilter)
+            );
         }
 
         setFilteredResources(result);
@@ -190,7 +180,7 @@ const AdminResources = () => {
 
     const showNotification = (message, type = 'info') => {
         setNotification({ show: true, message, type, closing: false });
-        // Auto hide after 4 seconds with smooth animation
+        // Sembunyikan otomatis setelah 4 detik dengan animasi halus
         setTimeout(() => {
             setNotification(prev => ({ ...prev, closing: true }));
             setTimeout(() => {
@@ -201,11 +191,11 @@ const AdminResources = () => {
 
     const handleExport = () => {
         try {
-            // Prepare data rows
+            // Siapkan baris data
             const exportData = [];
 
             resources.forEach((resource) => {
-                // Identity columns repeat on every row so each line stands alone.
+                // Kolom identitas diulang pada setiap baris supaya tiap baris dapat dibaca sendiri.
                 const identity = {
                     'Nama': resource.resourceName,
                     'Level': resource.level || 'ABT',
@@ -237,12 +227,12 @@ const AdminResources = () => {
                 }
             });
 
-            // Create workbook and worksheet
+            // Buat workbook dan worksheet
             const worksheet = XLSX.utils.json_to_sheet(exportData);
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, 'Resources');
 
-            // Set column widths for better readability
+            // Atur lebar kolom supaya mudah dibaca
             const columnWidths = [
                 { wch: 30 }, // Nama
                 { wch: 8 },  // Level
@@ -250,16 +240,16 @@ const AdminResources = () => {
                 { wch: 30 }, // Reporting Manager
                 { wch: 12 }, // Status
                 { wch: 25 }, // Role
-                { wch: 35 }, // Project
-                { wch: 15 }, // Start Date
-                { wch: 15 }  // End Date
+                { wch: 35 }, // Proyek
+                { wch: 15 }, // Tanggal mulai
+                { wch: 15 }  // Tanggal selesai
             ];
             worksheet['!cols'] = columnWidths;
 
-            // Generate filename with current date
+            // Buat nama file dengan tanggal hari ini
             const fileName = `Resource_Export_${new Date().toISOString().split('T')[0]}.xlsx`;
 
-            // Export file
+            // Ekspor file
             XLSX.writeFile(workbook, fileName);
 
             showNotification('Export successful! File downloaded.', 'success');
@@ -286,13 +276,13 @@ const AdminResources = () => {
     };
 
     const handleAssign = async () => {
-        // Validation
+        // Validasi
         if (!assignmentData.project || !assignmentData.role || !assignmentData.startDate || !assignmentData.endDate) {
             showNotification('Please fill in all fields', 'error');
             return;
         }
 
-        // Date range validation
+        // Validasi rentang tanggal
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const start = new Date(assignmentData.startDate);
@@ -319,7 +309,7 @@ const AdminResources = () => {
             await api.post('/resources/assign', assignData);
             closeAssignModal();
             showNotification('Assigned Successfully!', 'success');
-            fetchResources(); // Refresh the list
+            fetchResources(); // Muat ulang daftar
         } catch (error) {
             console.error('Error assigning resource:', error);
             showNotification(error.response?.data?.message || 'Failed to assign resource', 'error');
@@ -422,7 +412,7 @@ const AdminResources = () => {
             showNotification('Resource updated successfully!', 'success');
             setEditModal({ show: false, resource: null, formData: emptyForm });
             fetchResources();
-            fetchRmCandidates(); // A level change can add or remove an RM candidate
+            fetchRmCandidates(); // Perubahan level dapat menambah atau menghapus calon RM
         } catch (error) {
             console.error('Error updating resource:', error);
             showNotification(error.response?.data?.message || 'Failed to update resource', 'error');
@@ -464,7 +454,7 @@ const AdminResources = () => {
     };
 
     const handleSaveResource = async () => {
-        // Validation
+        // Validasi
         if (!newResource.fullName || !newResource.email) {
             showNotification('Please fill in all fields', 'error');
             return;
@@ -476,7 +466,7 @@ const AdminResources = () => {
                 email: newResource.email,
                 status: 'AVAILABLE',
                 level: newResource.level,
-                // Optional: can be set later via edit.
+                // Opsional: dapat diatur kemudian lewat edit.
                 reportingManagerId: newResource.reportingManagerId
                     ? parseInt(newResource.reportingManagerId)
                     : null
@@ -486,8 +476,8 @@ const AdminResources = () => {
             showNotification('Saved Successfully! Resource created successfully.', 'success');
             setSearchQuery('');
             setActiveFilter('all');
-            fetchResources(); // Refresh the list
-            fetchRmCandidates(); // A new SBT/CEO becomes eligible as RM
+            fetchResources(); // Muat ulang daftar
+            fetchRmCandidates(); // SBT/CEO baru menjadi calon RM
         } catch (error) {
             console.error('Error creating resource:', error);
             showNotification(error.response?.data?.message || 'Failed to create resource', 'error');
@@ -511,7 +501,7 @@ const AdminResources = () => {
 
     return (
         <div className="flex min-h-screen bg-[#E6F2F1] font-['SF_Pro_Display']">
-            {/* Notification Toast */}
+            {/* Notifikasi Toast */}
             <Toast
                 show={notification.show}
                 message={notification.message}
@@ -520,9 +510,9 @@ const AdminResources = () => {
                 closing={notification.closing}
             />
 
-            {/* Detail Modal for ASSIGNED resources */}
+            {/* Modal Detail untuk resource ASSIGNED */}
 
-            {/* Add Resource Modal */}
+            {/* Modal Tambah Resource */}
             {addResourceModal.show && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center transition-all duration-300 ease-out animate-fade-in"
@@ -547,12 +537,12 @@ const AdminResources = () => {
                             </button>
                         </div>
 
-                        {/* Line below title */}
+                        {/* Garis di bawah judul */}
                         <div className="border-b border-gray-300 mx-0" style={{ width: '500px' }}></div>
 
-                        {/* Form Content */}
+                        {/* Isi Form */}
                         <div className="px-8 py-4">
-                            {/* Identity & Contact Section */}
+                            {/* Bagian Identitas dan Kontak */}
                             <div className="mb-6">
                                 <div className="flex items-center justify-center gap-2 mb-4">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -622,10 +612,10 @@ const AdminResources = () => {
                             </div>
                         </div>
 
-                        {/* Separator before buttons */}
+                        {/* Pemisah sebelum tombol */}
                         <div className="border-b border-gray-300 mx-0 mb-4" style={{ width: '500px' }}></div>
 
-                        {/* Footer Buttons */}
+                        {/* Tombol Footer */}
                         <div className="px-8 pb-6">
                             <button
                                 onClick={handleSaveResource}
@@ -650,7 +640,7 @@ const AdminResources = () => {
 
 
 
-            {/* Assign to Project Modal */}
+            {/* Modal Assign to Project */}
             {
                 assignModal.show && (
                     <div
@@ -676,19 +666,19 @@ const AdminResources = () => {
                                 </button>
                             </div>
 
-                            {/* Line below title */}
+                            {/* Garis di bawah judul */}
                             <div className="border-b border-gray-300"></div>
 
-                            {/* Form Content */}
+                            {/* Isi Form */}
                             <div className="px-8 py-6 flex-1 overflow-y-auto">
-                                {/* User Info - Layout matching reference image */}
+                                {/* Info Pengguna: tata letak sesuai gambar acuan */}
                                 <div
                                     className="flex items-center justify-between mb-6 px-4 py-3 rounded-lg"
                                     style={{
                                         backgroundColor: 'rgba(200, 200, 200, 0.3)'
                                     }}
                                 >
-                                    {/* Left side: Profile picture and name */}
+                                    {/* Sisi kiri: foto profil dan nama */}
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-full bg-[#00B4D8] flex items-center justify-center">
                                             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -699,7 +689,7 @@ const AdminResources = () => {
                                             {assignModal.resource?.resourceName}
                                         </h3>
                                     </div>
-                                    {/* Right side: Status badges */}
+                                    {/* Sisi kanan: badge status */}
                                     <div className="flex items-center gap-2">
                                         <span
                                             className="px-2 py-0.5 text-xs font-medium rounded-full"
@@ -727,7 +717,7 @@ const AdminResources = () => {
                                     </div>
                                 </div>
 
-                                {/* Current Projects (Only show Active) */}
+                                {/* Proyek Saat Ini (hanya yang Active) */}
                                 {currentAssignments(assignModal.resource?.currentAssignments).length > 0 && (
                                         <div className="mb-6">
                                             <h4 className="font-bold text-black mb-3" style={{ fontSize: '20px', fontFamily: 'SF Pro Display' }}>
@@ -745,12 +735,12 @@ const AdminResources = () => {
                                         </div>
                                     )}
 
-                                {/* Separator */}
+                                {/* Pemisah */}
                                 <div className="border-b border-gray-300 mb-6"></div>
 
-                                {/* Project Selection */}
+                                {/* Pemilihan Proyek */}
                                 <div className="space-y-4">
-                                    {/* 1. Project */}
+                                    {/* 1. Proyek */}
                                     <div>
                                         <label className="block mb-2 font-bold text-black" style={{ fontSize: '16px', fontFamily: 'SF Pro Display' }}>
                                             1. Project
@@ -784,13 +774,13 @@ const AdminResources = () => {
                                         </div>
                                     </div>
 
-                                    {/* 2. Select Role */}
+                                    {/* 2. Pilih Role */}
                                     <div>
                                         <label className="block mb-3 font-bold text-black" style={{ fontSize: '16px', fontFamily: 'SF Pro Display' }}>
                                             2. Select Role
                                         </label>
 
-                                        {/* Project Role */}
+                                        {/* Role Proyek */}
                                         <div className="mb-4">
                                             <label className="block mb-2 text-black" style={{ fontSize: '14px', fontWeight: '500', fontFamily: 'SF Pro Display' }}>
                                                 Project Role
@@ -814,7 +804,7 @@ const AdminResources = () => {
                                             </div>
                                         </div>
 
-                                        {/* Assignment Duration */}
+                                        {/* Durasi Penugasan */}
                                         <div>
                                             <label className="block mb-2 text-black" style={{ fontSize: '14px', fontWeight: '500', fontFamily: 'SF Pro Display' }}>
                                                 Assignment Duration
@@ -858,7 +848,7 @@ const AdminResources = () => {
                                 </div>
                             </div>
 
-                            {/* Footer Buttons */}
+                            {/* Tombol Footer */}
                             <div className="flex items-center justify-between px-8 pb-6 pt-4 border-t border-gray-300">
                                 <button
                                     onClick={closeAssignModal}
@@ -908,7 +898,7 @@ const AdminResources = () => {
                 )
             }
 
-            {/* Track Record Modal */}
+            {/* Modal Track Record */}
             {
                 trackRecordModal.show && (
                     <div
@@ -934,10 +924,10 @@ const AdminResources = () => {
                                 </button>
                             </div>
 
-                            {/* Line below title */}
+                            {/* Garis di bawah judul */}
                             <div className="border-b border-gray-300"></div>
 
-                            {/* Detail summary, merged in from the old Detail modal */}
+                            {/* Ringkasan detail, digabung dari modal Detail lama */}
                             <div className="px-8 pt-4 flex flex-wrap gap-x-10 gap-y-2" style={{ fontSize: '14px' }}>
                                 <div>
                                     <span className="text-gray-500">Level: </span>
@@ -965,10 +955,10 @@ const AdminResources = () => {
                                 </div>
                             </div>
 
-                            {/* Timeline Content */}
+                            {/* Isi Timeline */}
                             <div className="px-8 py-6 flex-1 overflow-auto custom-scrollbar">
                                 <div className="rounded-lg w-full" style={{ minWidth: '900px' }}>
-                                    {/* Month Headers */}
+                                    {/* Header Bulan */}
                                     <div className="grid grid-cols-9 gap-0">
                                         {(() => {
                                             const now = new Date();
@@ -976,7 +966,7 @@ const AdminResources = () => {
                                             const currentYear = now.getFullYear();
                                             const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
 
-                                            // Generate 9 months starting from 4 months ago
+                                            // Buat 9 bulan, dimulai dari 4 bulan lalu
                                             const months = [];
                                             for (let i = -4; i <= 4; i++) {
                                                 const date = new Date(currentYear, currentMonth + i, 1);
@@ -1006,7 +996,7 @@ const AdminResources = () => {
                                         })()}
                                     </div>
 
-                                    {/* Scrollable Container for Rows */}
+                                    {/* Kontainer baris yang dapat di-scroll */}
                                     <div className="overflow-y-auto" style={{ height: '470.4px' }}>
                                         <div className="space-y-0 relative">
                                             {(() => {
@@ -1017,14 +1007,14 @@ const AdminResources = () => {
                                                 const assignments = trackRecordModal.resource?.currentAssignments || [];
                                                 const totalRows = Math.max(4, assignments.length);
 
-                                                // Function to calculate position based on date
+                                                // Fungsi untuk menghitung posisi berdasarkan tanggal
                                                 const getMonthPosition = (date) => {
                                                     const d = new Date(date);
                                                     const monthDiff = (d.getFullYear() - startDate.getFullYear()) * 12 + (d.getMonth() - startDate.getMonth());
                                                     return Math.max(0, Math.min(9, monthDiff));
                                                 };
 
-                                                // Function to get project color based on status
+                                                // Fungsi untuk menentukan warna proyek berdasarkan status
                                                 const getProjectColor = (assignment) => {
                                                     if (assignment.projectStatus === 'CLOSED' || assignment.assignmentStatus === 'RELEASED') {
                                                         return '#FF0000'; // Closed
@@ -1035,7 +1025,7 @@ const AdminResources = () => {
                                                     return '#06D001'; // Ongoing
                                                 };
 
-                                                // Create dynamic rows
+                                                // Buat baris dinamis
                                                 const rows = [];
                                                 for (let i = 0; i < totalRows; i++) {
                                                     const assignment = assignments[i];
@@ -1097,7 +1087,7 @@ const AdminResources = () => {
                                                             </div>
                                                         );
                                                     } else {
-                                                        // Empty row
+                                                        // Baris kosong
                                                         rows.push(
                                                             <div key={i} className="relative" style={{ height: '117.6px' }}>
                                                                 <div className="grid grid-cols-9 h-full">
@@ -1123,7 +1113,7 @@ const AdminResources = () => {
                                 </div>
                             </div>
 
-                            {/* Legend */}
+                            {/* Legenda */}
                             <div className="flex items-center justify-center gap-6 pb-6">
                                 <div className="flex items-center gap-2">
                                     <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#06D001' }}></div>
@@ -1146,17 +1136,17 @@ const AdminResources = () => {
             {/* Sidebar */}
             <Sidebar />
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] flex flex-col h-screen overflow-hidden bg-[#E6F2F1]">
                 <div className="p-8 pb-4">
-                    {/* Page Title */}
+                    {/* Judul Halaman */}
                     <h1 className="text-4xl font-bold text-gray-800 mb-6">Resources</h1>
 
                     {/* Toolbar */}
                     {/* Toolbar */}
                     {/* Toolbar */}
                     <div className="flex items-center justify-between mb-6">
-                        {/* Search Bar - Left Side */}
+                        {/* Kotak Pencarian, sisi kiri */}
                         <div className="relative">
                             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -1170,9 +1160,9 @@ const AdminResources = () => {
                             />
                         </div>
 
-                        {/* Filters & Actions - Right Side Grouped */}
+                        {/* Filter dan Aksi, dikelompokkan di sisi kanan */}
                         <div className="flex items-center gap-4">
-                            {/* Status Filter Dropdown */}
+                            {/* Dropdown Filter Status */}
                             <div className="relative">
                                 <select
                                     value={activeFilter}
@@ -1189,7 +1179,7 @@ const AdminResources = () => {
                                 </svg>
                             </div>
 
-                            {/* Export Button */}
+                            {/* Tombol Export */}
                             <button
                                 className="px-4 py-2 bg-white text-gray-700 rounded-lg font-bold border border-gray-200 hover:bg-gray-50 transition-colors flex items-center gap-2"
                                 title="Export to Excel"
@@ -1201,7 +1191,7 @@ const AdminResources = () => {
                                 Export
                             </button>
 
-                            {/* Date Filter */}
+                            {/* Filter Tanggal */}
                             <input
                                 type="date"
                                 value={dateFilter}
@@ -1209,7 +1199,7 @@ const AdminResources = () => {
                                 className="px-4 py-2 bg-white text-gray-700 rounded-lg font-bold border border-gray-200 hover:bg-gray-50 transition-colors"
                             />
 
-                            {/* Role Filter */}
+                            {/* Filter Role */}
                             <div className="relative">
                                 <select
                                     value={roleFilter}
@@ -1228,7 +1218,7 @@ const AdminResources = () => {
                                 </svg>
                             </div>
 
-                            {/* Add Resource Button */}
+                            {/* Tombol Add Resource */}
                             <button
                                 className="bg-[#CAF0F8] text-black px-4 py-2.5 rounded-xl font-bold text-base hover:opacity-90 transition-all whitespace-nowrap"
                                 style={{ fontFamily: 'SF Pro Display' }}
@@ -1238,9 +1228,9 @@ const AdminResources = () => {
                             </button>
                         </div>
                     </div>
-                </div> {/* Added missing closing div for "p-8 pb-0" */}
+                </div> {/* Penutup div yang sebelumnya hilang untuk "p-8 pb-0" */}
 
-                {/* Table */}
+                {/* Tabel */}
                 <div className="px-8 pb-8 flex-1 flex flex-col min-h-0">
                     <div className="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col" style={{ maxHeight: 'calc(100vh - 260px)' }}>
                         {isLoading ? (
@@ -1347,7 +1337,7 @@ const AdminResources = () => {
                 </div>
 
             </div>
-            {/* Edit Resource Modal */}
+            {/* Modal Edit Resource */}
             {
                 editModal.show && (
                     <div
@@ -1373,10 +1363,10 @@ const AdminResources = () => {
                                 </button>
                             </div>
 
-                            {/* Line below title */}
+                            {/* Garis di bawah judul */}
                             <div className="border-b border-gray-300 mx-0" style={{ width: '500px' }}></div>
 
-                            {/* Form Content */}
+                            {/* Isi Form */}
                             <div className="px-8 py-4">
                                 <div className="mb-6">
                                     <div className="flex items-center justify-center gap-2 mb-4">
@@ -1447,10 +1437,10 @@ const AdminResources = () => {
                                 </div>
                             </div>
 
-                            {/* Separator before buttons */}
+                            {/* Pemisah sebelum tombol */}
                             <div className="border-b border-gray-300 mx-0 mb-4" style={{ width: '500px' }}></div>
 
-                            {/* Footer Buttons */}
+                            {/* Tombol Footer */}
                             <div className="px-8 pb-8">
                                 <button
                                     onClick={confirmEdit}
@@ -1496,13 +1486,13 @@ const AdminResources = () => {
                 )
             }
 
-            {/* Hoisted Tooltip */}
+            {/* Tooltip yang diangkat ke level atas */}
             {
                 tooltipState.show && tooltipState.data && (
                     <div
                         className="fixed z-[9999] bg-white rounded-lg shadow-xl p-4 border border-gray-200 pointer-events-none animate-fade-in"
                         style={{
-                            top: tooltipState.y - 120, // Offset above the cursor/element
+                            top: tooltipState.y - 120, // Geser ke atas kursor/elemen
                             left: tooltipState.x,
                             transform: 'translateX(-50%)',
                             width: '300px',
@@ -1532,7 +1522,7 @@ const AdminResources = () => {
                                 </span></p>
                             </div>
                         </div>
-                        {/* Arrow */}
+                        {/* Panah */}
                         <div
                             className="absolute"
                             style={{
@@ -1550,7 +1540,7 @@ const AdminResources = () => {
                 )
             }
 
-            {/* Restriction Modal */}
+            {/* Modal Pembatasan */}
             {
                 restrictionModal.show && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 animate-in fade-in duration-200">

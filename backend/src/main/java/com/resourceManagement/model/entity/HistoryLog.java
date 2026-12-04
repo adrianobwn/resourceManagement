@@ -20,7 +20,7 @@ public class HistoryLog {
     @Column(name = "log_id")
     private Integer logId;
 
-    // VARCHAR, not a MySQL ENUM, so a new EntityType value never gets truncated.
+    // VARCHAR, bukan ENUM MySQL, supaya nilai EntityType baru tidak terpotong.
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, columnDefinition = "VARCHAR(50)")
     private EntityType entityType;

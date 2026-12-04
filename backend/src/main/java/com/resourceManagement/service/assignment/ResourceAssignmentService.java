@@ -35,10 +35,10 @@ public class ResourceAssignmentService {
     private final AssignmentRequestRepository requestRepository;
     private final HistoryLogService historyLogService;
     private final UserRepository userRepository;
-    private final ProjectRepository projectRepository; // Added injection
+    private final ProjectRepository projectRepository; // Injeksi tambahan
     private final com.resourceManagement.service.project.NotificationService notificationService;
 
-    /** Same wording as AssignmentRequestService.recordDirectAction, so every assign reads alike in the log. */
+    /** Kalimatnya sama dengan AssignmentRequestService.recordDirectAction, supaya setiap assign terbaca serupa di log. */
     private void recordDirectAction(User performedBy, RequestType type, AssignmentRequest details) {
         details.setRequestType(type);
         details.setStatus(RequestStatus.APPROVED);
@@ -52,7 +52,7 @@ public class ResourceAssignmentService {
                 details.getResource(), details.getRole());
     }
 
-    /** Extend and release only make sense on an assignment that is still running. */
+    /** Extend dan release hanya berlaku pada penugasan yang masih berjalan. */
     private void requireActive(ResourceAssignment assignment) {
         if (assignment.getStatus() != AssignmentStatus.ACTIVE) {
             throw new RuntimeException("Assignment is no longer active (status " + assignment.getStatus() + ")");
@@ -66,13 +66,13 @@ public class ResourceAssignmentService {
     }
 
     @Transactional
-    public ResourceAssignment assignResourceToProject(ResourceAssignment assignment) { // Added method signature
-        // Validate project status
+    public ResourceAssignment assignResourceToProject(ResourceAssignment assignment) { // Signature method tambahan
+        // Validasi status proyek
         if (assignment.getProject().getStatus() == com.resourceManagement.model.enums.ProjectStatus.CLOSED) {
             throw new RuntimeException("Cannot assign resources to a CLOSED project");
         }
 
-        // Check for existing active assignment to this project with the SAME ROLE
+        // Periksa penugasan aktif pada proyek ini dengan ROLE YANG SAMA
         long activeAssignments = assignmentRepository
                 .countByResource_ResourceIdAndProject_ProjectIdAndProjectRoleAndStatus(
                         assignment.getResource().getResourceId(),
@@ -84,7 +84,7 @@ public class ResourceAssignmentService {
             throw new RuntimeException("Resource is already assigned to this project with this role.");
         }
 
-        // Check for existing pending request to this project with the SAME ROLE
+        // Periksa permintaan PENDING pada proyek ini dengan ROLE YANG SAMA
         long pendingRequests = requestRepository.countByResource_ResourceIdAndProject_ProjectIdAndRoleAndStatus(
                 assignment.getResource().getResourceId(),
                 assignment.getProject().getProjectId(),
@@ -96,7 +96,7 @@ public class ResourceAssignmentService {
                     "A pending assignment request already exists for this resource and role in this project.");
         }
 
-        // Validate dates
+        // Validasi tanggal
         LocalDate today = LocalDate.now();
         if (assignment.getStartDate().isBefore(today)) {
             throw new RuntimeException("Start date cannot be in the past.");
@@ -105,15 +105,15 @@ public class ResourceAssignmentService {
             throw new RuntimeException("End date must be after start date.");
         }
 
-        // Save the assignment
+        // Simpan penugasan
         ResourceAssignment savedAssignment = assignmentRepository.save(assignment);
 
-        // Update the resource status to ASSIGNED
+        // Ubah status resource menjadi ASSIGNED
         Resource resource = assignment.getResource();
         resource.setStatus(ResourceStatus.ASSIGNED);
         resourceRepository.save(resource);
 
-        // Record Activity
+        // Catat aktivitas
         AssignmentRequest details = AssignmentRequest.builder()
                 .project(assignment.getProject())
                 .resource(assignment.getResource())
@@ -139,8 +139,8 @@ public class ResourceAssignmentService {
         assignment.setEndDate(request.getNewEndDate());
         ResourceAssignment saved = assignmentRepository.save(assignment);
 
-        // Activity logging is handled by the caller (either approval flow or direct
-        // action)
+        // Pencatatan aktivitas ditangani pemanggil (alur persetujuan atau tindakan
+        // langsung)
         return saved;
     }
 
@@ -150,8 +150,8 @@ public class ResourceAssignmentService {
                 .orElseThrow(() -> new RuntimeException("Assignment not found with id: " + request.getAssignmentId()));
         requireActive(assignment);
 
-        // A release takes effect when it is carried out, on the server's date, so a DevMan request
-        // approved days later ends on the approval day. Callers read the date from the result.
+        // Pelepasan berlaku pada saat dijalankan, memakai tanggal server, sehingga permintaan DevMan
+        // yang disetujui beberapa hari kemudian berakhir pada hari persetujuan. Pemanggil membaca tanggalnya dari hasil.
         assignment.setEndDate(LocalDate.now());
         return processRelease(assignment, getCurrentUser());
     }
@@ -160,34 +160,34 @@ public class ResourceAssignmentService {
     public ResourceAssignment processRelease(ResourceAssignment assignment, User performedBy) {
         assignment.setStatus(AssignmentStatus.RELEASED);
 
-        // Save assignment first
+        // Simpan penugasan lebih dulu
         ResourceAssignment savedAssignment = assignmentRepository.save(assignment);
 
-        // Check if resource has other active assignments
+        // Periksa apakah resource masih punya penugasan aktif lain
         long activeAssignmentsCount = assignmentRepository.countByResource_ResourceIdAndStatus(
                 assignment.getResource().getResourceId(),
                 AssignmentStatus.ACTIVE);
 
         Resource resource = assignment.getResource();
         if (activeAssignmentsCount == 0) {
-            // Only set to AVAILABLE if no active assignments remain
+            // Jadikan AVAILABLE hanya jika tidak ada penugasan aktif tersisa
             resource.setStatus(ResourceStatus.AVAILABLE);
         } else {
-            // Ensure status is ASSIGNED (self-healing)
+            // Pastikan statusnya ASSIGNED (memperbaiki sendiri)
             resource.setStatus(ResourceStatus.ASSIGNED);
         }
         resourceRepository.save(resource);
 
-        // Check if all resources in this project are now released
+        // Periksa apakah semua resource pada proyek ini sudah dilepas
         long activeCount = assignmentRepository.countByProject_ProjectIdAndStatus(
                 assignment.getProject().getProjectId(),
                 AssignmentStatus.ACTIVE);
         if (activeCount == 0) {
             com.resourceManagement.model.entity.Project project = assignment.getProject();
             project.setStatus(com.resourceManagement.model.enums.ProjectStatus.CLOSED);
-            projectRepository.save(project); // Saved the project
+            projectRepository.save(project); // Proyek disimpan
 
-            // Log project closure
+            // Catat penutupan proyek
             historyLogService.logActivity(
                     EntityType.PROJECT,
                     "AUTO_CLOSE",
@@ -198,8 +198,8 @@ public class ResourceAssignmentService {
                     null,
                     null);
 
-            // A closed project cannot take new resources, so pending assign requests for it can never
-            // be approved. Extend/release requests carry an assignmentId and are handled by rejectPendingRequests.
+            // Proyek yang sudah ditutup tidak dapat menerima resource baru, sehingga permintaan assign PENDING-nya
+            // tidak mungkin disetujui. Permintaan extend/release membawa assignmentId dan ditangani rejectPendingRequests.
             for (AssignmentRequest pending : requestRepository.findByProject_ProjectIdAndStatusOrderByCreatedAtDesc(
                     project.getProjectId(), RequestStatus.PENDING)) {
                 if (pending.getAssignmentId() != null) {
@@ -224,8 +224,8 @@ public class ResourceAssignmentService {
         return savedAssignment;
     }
 
-    // Also invoked at startup by DataIntegrityInitializer, so assignments that expired
-    // while the app was down don't stay ACTIVE until midnight.
+    // Dipanggil juga saat aplikasi dijalankan oleh DataIntegrityInitializer, supaya penugasan yang
+    // kedaluwarsa selama aplikasi mati tidak tetap ACTIVE sampai tengah malam.
     @Scheduled(cron = "0 0 0 * * *")
     @Transactional
     public void autoReleaseAssignments() {
@@ -237,8 +237,8 @@ public class ResourceAssignmentService {
             return;
         }
 
-        // ponytail: performed_by is NOT NULL, so the first Admin stands in for the system; the
-        // description says "by the system". Add a dedicated System account if the export needs it.
+        // ponytail: performed_by bersifat NOT NULL, jadi Admin pertama mewakili sistem; deskripsinya
+        // menyebut "by the system". Tambahkan akun System khusus jika ekspor membutuhkannya.
         User systemUser = userRepository.findAll().stream()
                 .filter(u -> u.getUserType() == com.resourceManagement.model.enums.UserType.Admin)
                 .findFirst()
@@ -260,7 +260,7 @@ public class ResourceAssignmentService {
                     assignment.getResource(),
                     assignment.getProjectRole());
 
-            // A RELEASE row marked APPROVED, like a direct action, so the release shows on the Activities page.
+            // Baris RELEASE berstatus APPROVED, seperti tindakan langsung, supaya pelepasan tampil di halaman Activities.
             requestRepository.save(AssignmentRequest.builder()
                     .requestType(RequestType.RELEASE)
                     .status(RequestStatus.APPROVED)
@@ -289,8 +289,8 @@ public class ResourceAssignmentService {
                 .orElseThrow(() -> new RuntimeException("Assignment not found with id: " + id));
     }
 
-    // Requests still waiting on a released assignment can no longer be carried out.
-    // Used by both automatic release and Admin direct release so the two paths stay consistent.
+    // Permintaan yang masih menunggu pada penugasan yang sudah dilepas tidak dapat dijalankan lagi.
+    // Dipakai pelepasan otomatis dan pelepasan langsung Admin supaya kedua jalur tetap konsisten.
     @Transactional
     public void rejectPendingRequests(ResourceAssignment assignment, User performedBy, String releasedBy) {
         for (AssignmentRequest pending : requestRepository.findByAssignmentIdAndStatus(

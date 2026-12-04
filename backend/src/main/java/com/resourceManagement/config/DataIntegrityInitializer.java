@@ -29,8 +29,8 @@ public class DataIntegrityInitializer implements CommandLineRunner {
     public void run(String... args) throws Exception {
         log.info("Starting Data Integrity Check...");
         fixAssignmentStatuses();
-        // Must run before syncResourceStatuses(): releasing expired assignments is what
-        // frees their resources and closes finished projects.
+        // Harus dijalankan sebelum syncResourceStatuses(): pelepasan penugasan yang kedaluwarsa
+        // yang membebaskan resource-nya dan menutup proyek yang sudah selesai.
         assignmentService.autoReleaseAssignments();
         syncResourceStatuses();
         log.info("Data Integrity Check Completed.");
@@ -43,9 +43,9 @@ public class DataIntegrityInitializer implements CommandLineRunner {
         for (com.resourceManagement.model.entity.ResourceAssignment assignment : assignments) {
             boolean isReleased = assignment.getStatus() == AssignmentStatus.RELEASED;
 
-            // Case 1: Assignment is neither RELEASED nor ACTIVE (e.g. EXPIRED or null).
-            // Past-dated ones are restored to ACTIVE too, so autoReleaseAssignments()
-            // below can release them properly and close the project if it is finished.
+            // Kasus 1: penugasan tidak berstatus RELEASED maupun ACTIVE (misalnya EXPIRED atau null).
+            // Yang tanggalnya sudah lewat juga dikembalikan ke ACTIVE, supaya autoReleaseAssignments()
+            // di bawah dapat melepasnya dengan benar dan menutup proyek jika sudah selesai.
             if (!isReleased && assignment.getStatus() != AssignmentStatus.ACTIVE) {
                 log.warn("Found Inconsistent Assignment (Should be ACTIVE): ID={}, Resource={}, Project={}, Status={}",
                         assignment.getAssignmentId(), assignment.getResource().getResourceName(),
@@ -56,12 +56,12 @@ public class DataIntegrityInitializer implements CommandLineRunner {
                 fixedCount++;
             }
 
-            // Assignments whose end date has passed are deliberately left ACTIVE here:
-            // autoReleaseAssignments() releases them, and only that path also auto-closes
-            // the project once its last resource is gone. Marking them EXPIRED here hid
-            // them from that job and left finished projects stuck ONGOING.
+            // Penugasan yang tanggal akhirnya sudah lewat sengaja dibiarkan ACTIVE di sini:
+            // autoReleaseAssignments() yang melepasnya, dan hanya jalur itu yang juga menutup otomatis
+            // proyek setelah resource terakhirnya keluar. Menandainya EXPIRED di sini menyembunyikannya
+            // dari proses tersebut dan membuat proyek yang sudah selesai tetap ONGOING.
 
-            // Case 2: Assignment is ACTIVE but Project is CLOSED (Should be RELEASED)
+            // Kasus 2: penugasan ACTIVE tetapi proyeknya CLOSED (seharusnya RELEASED)
             if (assignment.getStatus() == AssignmentStatus.ACTIVE
                     && assignment.getProject().getStatus() == ProjectStatus.CLOSED) {
                 log.warn("Found Active Assignment for CLOSED Project: ID={}, Resource={}, Project={}",

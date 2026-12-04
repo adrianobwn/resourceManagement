@@ -14,10 +14,10 @@ const DevmanNotifications = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState('All');
 
-    // Notification state
+    // State notifikasi
     const [notification, setNotification] = useState({ show: false, message: '', closing: false, type: 'success' });
 
-    // Detail modal state
+    // State modal Detail
     const [viewDetailModal, setViewDetailModal] = useState({
         show: false,
         request: null
@@ -36,7 +36,7 @@ const DevmanNotifications = () => {
 
         setUser(JSON.parse(storedUser));
         fetchRequests();
-        // Opening this page counts as reading them, so the sidebar badge clears.
+        // Membuka halaman ini dianggap membacanya, sehingga badge sidebar hilang.
         api.patch('/notifications/read-all').catch(err =>
             console.error('Error marking notifications as read:', err)
         );
@@ -138,7 +138,7 @@ const DevmanNotifications = () => {
                 closing={notification.closing}
             />
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] flex flex-col h-screen overflow-hidden bg-[#E6F2F1]">
                 <div className="p-8 pb-4">
                     <h1 className="text-4xl font-bold text-gray-800 mb-6">Notifications</h1>
@@ -170,7 +170,7 @@ const DevmanNotifications = () => {
                     </div>
                 </div>
 
-                {/* Request List */}
+                {/* Daftar Permintaan */}
                 <div className="px-8 pb-8 flex-1 overflow-y-auto">
                     <div className="grid grid-cols-1 gap-4">
                         {loading ? (
@@ -213,7 +213,7 @@ const DevmanNotifications = () => {
                     </div>
                 </div>
 
-                {/* Detail Modal */}
+                {/* Modal Detail */}
                 {viewDetailModal.show && viewDetailModal.request && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-auto animate-fade-in">
                         <div className="bg-[#F5F5F5] rounded-2xl p-6 relative shadow-xl w-[620px] max-h-[90vh] overflow-y-auto">
@@ -232,7 +232,7 @@ const DevmanNotifications = () => {
                                 </button>
                             </div>
 
-                            {/* Modal Content */}
+                            {/* Isi Modal */}
                             <div className="space-y-4">
                                 <div className="space-y-3 mb-6">
                                     <div className="flex items-center gap-3">

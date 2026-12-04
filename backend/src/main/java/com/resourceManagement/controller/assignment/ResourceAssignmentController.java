@@ -48,13 +48,13 @@ public class ResourceAssignmentController {
             requestService.createExtendRequest(email, request);
             return ResponseEntity.ok("Extend request submitted successfully");
         } else {
-            // Admin direct action
+            // Tindakan langsung Admin
             ResourceAssignment currentAssignment = assignmentService.getAssignmentById(request.getAssignmentId());
             LocalDate oldEndDate = currentAssignment.getEndDate();
 
             ResourceAssignment updatedAssignment = assignmentService.extendAssignment(request);
 
-            // Log the direct admin action
+            // Catat tindakan langsung Admin
             com.resourceManagement.model.entity.AssignmentRequest details = com.resourceManagement.model.entity.AssignmentRequest
                     .builder()
                     .assignmentId(updatedAssignment.getAssignmentId())
@@ -80,13 +80,13 @@ public class ResourceAssignmentController {
             requestService.createReleaseRequest(email, request);
             return ResponseEntity.ok("Release request submitted successfully");
         } else {
-            // Admin direct action
+            // Tindakan langsung Admin
             ResourceAssignment currentAssignment = assignmentService.getAssignmentById(request.getAssignmentId());
             LocalDate oldEndDate = currentAssignment.getEndDate();
 
             ResourceAssignment updatedAssignment = assignmentService.releaseAssignment(request);
 
-            // Log the direct admin action
+            // Catat tindakan langsung Admin
             com.resourceManagement.model.entity.AssignmentRequest details = com.resourceManagement.model.entity.AssignmentRequest
                     .builder()
                     .assignmentId(updatedAssignment.getAssignmentId())

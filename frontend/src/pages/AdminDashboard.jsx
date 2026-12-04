@@ -22,7 +22,7 @@ const Dashboard = () => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Data states
+    // State data
     const [stats, setStats] = useState({
         totalResources: 0,
         availableResources: 0,
@@ -31,10 +31,10 @@ const Dashboard = () => {
     });
     const [assignmentsEndingSoon, setAssignmentsEndingSoon] = useState([]);
 
-    // Notification state
+    // State notifikasi
     const [notification, setNotification] = useState({ show: false, message: '', closing: false, type: 'success' });
 
-    // View Detail modal state with integrated rejection logic
+    // State modal View Detail beserta logika penolakan
     const [viewDetailModal, setViewDetailModal] = useState({
         show: false,
         request: null,
@@ -42,7 +42,7 @@ const Dashboard = () => {
         reason: ''
     });
 
-    // Mock data for pending requests (since we don't have request entity yet)
+    // Data tiruan untuk permintaan PENDING (karena entity permintaan belum ada)
     const [pendingRequests, setPendingRequests] = useState([]);
 
     useEffect(() => {
@@ -57,7 +57,7 @@ const Dashboard = () => {
         setUser(JSON.parse(storedUser));
         fetchDashboardData();
 
-        // Refresh data when user returns to dashboard (tab/window focus)
+        // Muat ulang data saat pengguna kembali ke dashboard (fokus tab/jendela)
         const handleFocus = () => {
             fetchDashboardData();
         };
@@ -73,16 +73,16 @@ const Dashboard = () => {
         try {
             setLoading(true);
 
-            // Fetch stats
+            // Ambil statistik
             const statsRes = await api.get('/dashboard/stats');
             setStats(statsRes.data);
 
-            // Fetch assignments ending soon
+            // Ambil penugasan yang akan segera berakhir
             const assignmentsRes = await api.get('/dashboard/assignments-ending-soon?days=1');
             setAssignmentsEndingSoon(assignmentsRes.data);
 
 
-            // Fetch pending requests
+            // Ambil permintaan PENDING
             const requestsRes = await api.get('/requests');
             setPendingRequests(requestsRes.data);
 
@@ -101,19 +101,19 @@ const Dashboard = () => {
 
 
 
-    // Handle Accept action
+    // Tangani aksi Accept
     const handleAccept = (request) => {
         showNotification(`Request for ${request.resource} has been accepted!`);
     };
 
-    // Submit decline with reason
+    // Kirim penolakan beserta alasannya
     const submitDecline = async () => {
         if (viewDetailModal.reason.trim()) {
             try {
                 await api.post(`/requests/${viewDetailModal.request.id}/reject`, { reason: viewDetailModal.reason });
                 setViewDetailModal({ show: false, request: null, isRejecting: false, reason: '' });
                 showNotification(`Request has been declined.`, 'error');
-                fetchDashboardData(); // Refresh data
+                fetchDashboardData(); // Muat ulang data
             } catch (error) {
                 console.error('Error declining request:', error);
                 showNotification(error.response?.data?.message || 'Failed to decline request', 'error');
@@ -126,14 +126,14 @@ const Dashboard = () => {
             await api.post(`/requests/${request.id}/approve`);
             setViewDetailModal({ show: false, request: null, isRejecting: false, reason: '' });
             showNotification(`Request has been approved!`, 'success');
-            fetchDashboardData(); // Refresh data
+            fetchDashboardData(); // Muat ulang data
         } catch (error) {
             console.error('Error approving request:', error);
             showNotification(error.response?.data?.message || 'Failed to approve request', 'error');
         }
     };
 
-    // Show notification
+    // Tampilkan notifikasi
     const showNotification = (message, type = 'success') => {
         setNotification({ show: true, message, closing: false, type });
         setTimeout(() => {
@@ -144,7 +144,7 @@ const Dashboard = () => {
         }, 4000);
     };
 
-    // Close notification
+    // Tutup notifikasi
     const closeNotification = () => {
         setNotification(prev => ({ ...prev, closing: true }));
         setTimeout(() => {
@@ -152,7 +152,7 @@ const Dashboard = () => {
         }, 300);
     };
 
-    // Body scroll locking
+    // Kunci scroll halaman
     useEffect(() => {
         if (viewDetailModal.show) {
             document.body.style.overflow = 'hidden';
@@ -167,7 +167,7 @@ const Dashboard = () => {
 
     const toTitleCase = (str) => {
         if (!str) return '-';
-        // If already title case or proper case, return as is
+        // Jika sudah title case atau huruf besar-kecilnya benar, kembalikan apa adanya
         if (str.includes('Developer') || str.includes('Assurance') || str.includes('Lead')) {
             return str;
         }
@@ -181,7 +181,7 @@ const Dashboard = () => {
             {/* Sidebar */}
             <Sidebar />
 
-            {/* Notification Toast */}
+            {/* Notifikasi Toast */}
             <Toast
                 show={notification.show}
                 message={notification.message}
@@ -192,7 +192,7 @@ const Dashboard = () => {
 
 
 
-            {/* View Detail Modal */}
+            {/* Modal View Detail */}
             {viewDetailModal.show && viewDetailModal.request && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-auto animate-fade-in"
@@ -228,10 +228,10 @@ const Dashboard = () => {
                                 </button>
                             </div>
 
-                            {/* ASSIGN Type Modal */}
+                            {/* Modal Tipe ASSIGN */}
                             {viewDetailModal.request.type === 'ASSIGN' && (
                                 <>
-                                    {/* Resource Info */}
+                                    {/* Info Resource */}
                                     <div className="space-y-3 mb-6">
                                         <div className="flex items-center gap-3">
                                             <User className="w-5 h-5 text-gray-500" />
@@ -261,7 +261,7 @@ const Dashboard = () => {
 
                                     <div className="border-t border-gray-300 my-4"></div>
 
-                                    {/* Assignment Details */}
+                                    {/* Rincian Penugasan */}
                                     <div className="mb-4">
                                         <div className="flex items-center gap-3 mb-2">
                                             <Calendar className="w-5 h-5 text-gray-500" />
@@ -275,10 +275,10 @@ const Dashboard = () => {
                                 </>
                             )}
 
-                            {/* EXTEND Type Modal */}
+                            {/* Modal Tipe EXTEND */}
                             {viewDetailModal.request.type === 'EXTEND' && (
                                 <>
-                                    {/* Resource Info */}
+                                    {/* Info Resource */}
                                     <div className="space-y-3 mb-6">
                                         <div className="flex items-center gap-3">
                                             <User className="w-5 h-5 text-gray-500" />
@@ -308,7 +308,7 @@ const Dashboard = () => {
 
                                     <div className="border-t border-gray-300 my-4"></div>
 
-                                    {/* Proposed Changes */}
+                                    {/* Perubahan yang Diajukan */}
                                     <div className="mb-4">
                                         <div className="flex items-center gap-3 mb-2">
                                             <Calendar className="w-5 h-5 text-gray-500" />
@@ -325,7 +325,7 @@ const Dashboard = () => {
                                         </div>
                                     </div>
 
-                                    {/* Reason from DevMan */}
+                                    {/* Alasan dari DevMan */}
                                     <div className="mb-6">
                                         <div className="flex items-center gap-3 mb-2">
                                             <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -340,10 +340,10 @@ const Dashboard = () => {
                                 </>
                             )}
 
-                            {/* RELEASE Type Modal */}
+                            {/* Modal Tipe RELEASE */}
                             {viewDetailModal.request.type === 'RELEASE' && (
                                 <>
-                                    {/* Resource Info */}
+                                    {/* Info Resource */}
                                     <div className="space-y-3 mb-6">
                                         <div className="flex items-center gap-3">
                                             <User className="w-5 h-5 text-gray-500" />
@@ -373,7 +373,7 @@ const Dashboard = () => {
 
                                     <div className="border-t border-gray-300 my-4"></div>
 
-                                    {/* Proposed Changes */}
+                                    {/* Perubahan yang Diajukan */}
                                     <div className="mb-4">
                                         <div className="flex items-center gap-3 mb-2">
                                             <Calendar className="w-5 h-5 text-gray-500" />
@@ -390,7 +390,7 @@ const Dashboard = () => {
                                         </div>
                                     </div>
 
-                                    {/* Reason from DevMan */}
+                                    {/* Alasan dari DevMan */}
                                     <div className="mb-6">
                                         <div className="flex items-center gap-3 mb-2">
                                             <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -405,10 +405,10 @@ const Dashboard = () => {
                                 </>
                             )}
 
-                            {/* PROJECT Type Modal */}
+                            {/* Modal Tipe PROJECT */}
                             {viewDetailModal.request.type === 'PROJECT' && (
                                 <>
-                                    {/* Requester Info */}
+                                    {/* Info Pengaju */}
                                     <div className="space-y-3 mb-6">
                                         <div className="flex items-center gap-3">
                                             <User className="w-5 h-5 text-gray-500" />
@@ -426,7 +426,7 @@ const Dashboard = () => {
 
                                     <div className="border-t border-gray-300 my-4"></div>
 
-                                    {/* Project Profile */}
+                                    {/* Profil Proyek */}
                                     <div className="mb-4">
                                         <div className="flex items-center gap-3 mb-2">
                                             <Folder className="w-5 h-5 text-gray-500" />
@@ -438,7 +438,7 @@ const Dashboard = () => {
                                         </div>
                                     </div>
 
-                                    {/* Description */}
+                                    {/* Deskripsi */}
                                     <div className="mb-4">
                                         <div className="flex items-center gap-3 mb-2">
                                             <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -451,7 +451,7 @@ const Dashboard = () => {
                                         </p>
                                     </div>
 
-                                    {/* Resource Plan */}
+                                    {/* Rencana Resource */}
                                     <div className="mb-6">
                                         <div className="flex items-center gap-3 mb-2">
                                             <Users className="w-5 h-5 text-gray-500" />
@@ -473,7 +473,7 @@ const Dashboard = () => {
                                 </>
                             )}
 
-                            {/* Action Buttons */}
+                            {/* Tombol Aksi */}
                             <div className="flex items-center justify-between pt-4" style={{ borderTop: '1px solid #D3D3D3' }}>
                                 <button
                                     onClick={() => setViewDetailModal({ show: false, request: null, isRejecting: false, reason: '' })}
@@ -501,7 +501,7 @@ const Dashboard = () => {
                             </div>
                         </div>
 
-                        {/* Reject Sidebar - Now Side-by-Side in Flex Container */}
+                        {/* Sidebar Penolakan, kini berdampingan dalam kontainer flex */}
                         {viewDetailModal.isRejecting && (
                             <div className="w-[400px] h-fit bg-[#F5F5F5] shadow-2xl rounded-3xl p-6 flex flex-col animate-scale-in">
                                 <h3 className="text-2xl font-bold mb-2 text-center text-red-600" style={{ fontFamily: 'SF Pro Display' }}>Decline Request</h3>
@@ -546,14 +546,14 @@ const Dashboard = () => {
                 </div>
             )}
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] p-8">
-                {/* Page Title */}
+                {/* Judul Halaman */}
                 <h1 className="text-4xl font-bold text-gray-800 mb-8">Dashboard</h1>
 
-                {/* Stats Cards */}
+                {/* Kartu Statistik */}
                 <div className="grid grid-cols-4 gap-4 mb-8">
-                    {/* Total Resources */}
+                    {/* Total Resource */}
                     <div
                         className="rounded-xl p-5"
                         style={{
@@ -573,7 +573,7 @@ const Dashboard = () => {
                         <p className="text-5xl font-bold text-black">{stats.totalResources}</p>
                     </div>
 
-                    {/* Available */}
+                    {/* Tersedia */}
                     <div
                         className="rounded-xl p-5"
                         style={{
@@ -593,7 +593,7 @@ const Dashboard = () => {
                         <p className="text-5xl font-bold text-black">{stats.availableResources}</p>
                     </div>
 
-                    {/* Active Projects */}
+                    {/* Proyek Aktif */}
                     <div
                         className="rounded-xl p-5"
                         style={{
@@ -614,7 +614,7 @@ const Dashboard = () => {
                     </div>
 
 
-                    {/* Pending Request */}
+                    {/* Permintaan PENDING */}
                     <div
                         className="rounded-xl p-5"
                         style={{
@@ -635,7 +635,7 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                {/* Pending Request Title */}
+                {/* Judul Permintaan PENDING */}
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-2xl font-bold text-gray-800" style={{ fontFamily: 'SF Pro Display' }}>Pending Request</h2>
                     <button
@@ -647,7 +647,7 @@ const Dashboard = () => {
                     </button>
                 </div>
 
-                {/* Pending Request Cards */}
+                {/* Kartu Permintaan PENDING */}
                 <div className="bg-white rounded-xl shadow-sm p-6 mb-8 overflow-hidden">
                     <div className="grid grid-cols-2 gap-4 overflow-y-auto pr-2 custom-scrollbar">
                         {pendingRequests.length === 0 ? (
@@ -696,9 +696,9 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                {/* Bottom Section */}
+                {/* Bagian Bawah */}
                 <div className="grid grid-cols-1 gap-6">
-                    {/* Assignments Ending Soon */}
+                    {/* Penugasan yang Segera Berakhir */}
                     <div>
                         <h2 className="text-2xl font-bold text-gray-800 mb-4" style={{ fontFamily: 'SF Pro Display' }}>Assignments Ending Soon</h2>
                         <div className="bg-white rounded-xl shadow-sm p-6 overflow-hidden">

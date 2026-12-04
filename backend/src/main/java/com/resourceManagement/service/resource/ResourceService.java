@@ -46,7 +46,7 @@ public class ResourceService {
         private final com.resourceManagement.repository.HistoryLogRepository historyLogRepository;
 
         public List<ResourceResponse> getAllResources() {
-                // People are looked up by name, so alphabetical beats newest-first here.
+                // Orang dicari berdasarkan nama, jadi urutan abjad lebih berguna daripada terbaru lebih dulu.
                 List<Resource> resources = resourceRepository
                                 .findAll(org.springframework.data.domain.Sort.by("resourceName"));
                 return resources.stream()
@@ -54,7 +54,7 @@ public class ResourceService {
                                 .collect(Collectors.toList());
         }
 
-        /** Only resources above ABT may mentor, so the picker offers just those. */
+        /** Hanya resource di atas ABT yang boleh menjadi mentor, sehingga pilihan hanya memuat mereka. */
         public List<ResourceResponse> getReportingManagerCandidates() {
                 return resourceRepository.findAll(org.springframework.data.domain.Sort.by("resourceName")).stream()
                                 .filter(r -> r.getLevel() != null && r.getLevel().canBeReportingManager())
@@ -62,7 +62,7 @@ public class ResourceService {
                                 .collect(Collectors.toList());
         }
 
-        /** Null is allowed: a resource may have no RM yet. */
+        /** Null diizinkan: resource boleh belum punya RM. */
         private Resource resolveReportingManager(Integer reportingManagerId) {
                 if (reportingManagerId == null) {
                         return null;
@@ -87,7 +87,7 @@ public class ResourceService {
                 System.out.println("Attempting to create resource: " + request.getResourceName() + " ("
                                 + request.getEmail() + ")");
 
-                // Check if email already exists
+                // Periksa apakah email sudah ada
                 if (resourceRepository.existsByEmail(request.getEmail())) {
                         System.err.println("Resource creation failed: Email already exists: " + request.getEmail());
                         throw new RuntimeException("Email already exists");
@@ -102,15 +102,15 @@ public class ResourceService {
                                 .build();
 
                 try {
-                        // employeeId is derived from the generated resourceId (guaranteed unique),
-                        // not from a row count, which could collide after deletions or concurrent creates.
+                        // employeeId dibentuk dari resourceId yang dihasilkan (dijamin unik),
+                        // bukan dari jumlah baris, yang bisa bentrok setelah penghapusan atau pembuatan bersamaan.
                         Resource savedResource = resourceRepository.saveAndFlush(resource);
                         savedResource.setEmployeeId(String.format("EMP%03d", savedResource.getResourceId()));
                         savedResource = resourceRepository.saveAndFlush(savedResource);
                         long totalCount = resourceRepository.count();
                         System.out.println("Resource successfully saved. Total resources in DB: " + totalCount);
 
-                        // Log activity
+                        // Catat aktivitas
                         String currentPrincipalName = SecurityContextHolder.getContext().getAuthentication().getName();
                         User performedBy = userRepository.findByEmail(currentPrincipalName)
                                         .orElseThrow(() -> new RuntimeException("Current user not found"));
@@ -140,7 +140,7 @@ public class ResourceService {
                 Project project = projectRepository.findById(request.getProjectId())
                                 .orElseThrow(() -> new RuntimeException("Project not found"));
 
-                // Check for existing active assignment to this project with the SAME ROLE
+                // Periksa penugasan aktif pada proyek ini dengan ROLE YANG SAMA
                 long activeAssignments = assignmentRepository
                                 .countByResource_ResourceIdAndProject_ProjectIdAndProjectRoleAndStatus(
                                                 resource.getResourceId(),
@@ -153,7 +153,7 @@ public class ResourceService {
                                         "Resource is already assigned to this project with this role. Use 'Extend' to modify the existing assignment or choose a different role.");
                 }
 
-                // Check for existing pending request to this project with the SAME ROLE
+                // Periksa permintaan PENDING pada proyek ini dengan ROLE YANG SAMA
                 long pendingRequests = requestRepository.countByResource_ResourceIdAndProject_ProjectIdAndRoleAndStatus(
                                 resource.getResourceId(),
                                 project.getProjectId(),
@@ -169,7 +169,7 @@ public class ResourceService {
                 LocalDate startDate = LocalDate.parse(request.getStartDate(), formatter);
                 LocalDate endDate = LocalDate.parse(request.getEndDate(), formatter);
 
-                // Same rules as a DevMan assign request, so both paths reject the same input.
+                // Aturannya sama dengan permintaan assign dari DevMan, sehingga kedua jalur menolak masukan yang sama.
                 if (project.getStatus() == com.resourceManagement.model.enums.ProjectStatus.CLOSED) {
                         throw new RuntimeException("Cannot assign resources to a CLOSED project");
                 }
@@ -192,8 +192,8 @@ public class ResourceService {
                 assignmentRepository.save(assignment);
 
 
-                // Record Activity (Assignment Request) to make it visible in Activities page
-                // Find current admin user
+                // Catat aktivitas (permintaan penugasan) supaya terlihat di halaman Activities
+                // Cari pengguna Admin saat ini
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
                 User admin = userRepository.findByEmail(email).orElseThrow();
 
@@ -208,7 +208,7 @@ public class ResourceService {
 
                 requestService.recordDirectAction(admin, RequestType.ASSIGN, savedRequest);
 
-                // Update resource status to ASSIGNED
+                // Ubah status resource menjadi ASSIGNED
                 resource.setStatus(ResourceStatus.ASSIGNED);
                 resourceRepository.save(resource);
 
@@ -228,7 +228,7 @@ public class ResourceService {
                 Resource resource = resourceRepository.findById(resourceId)
                                 .orElseThrow(() -> new RuntimeException("Resource not found with id: " + resourceId));
 
-                // Check if resource has any active assignments
+                // Periksa apakah resource punya penugasan aktif
                 List<ResourceAssignment> activeAssignments = assignmentRepository
                                 .findByResource_ResourceId(resourceId)
                                 .stream()
@@ -240,19 +240,19 @@ public class ResourceService {
                                         "Cannot delete resource with active assignments. Please release all assignments first.");
                 }
 
-                // Delete all assignments
+                // Hapus semua penugasan
                 assignmentRepository.deleteByResource_ResourceId(resourceId);
 
-                // Delete from project request resources (proposals)
+                // Hapus dari rencana resource permintaan proyek (proposal)
                 projectRequestResourceRepository.deleteByResource_ResourceId(resourceId);
 
-                // Delete from assignment requests
+                // Hapus dari permintaan penugasan
                 requestRepository.deleteByResource_ResourceId(resourceId);
 
-                // Delete history logs
+                // Hapus catatan aktivitas
                 historyLogRepository.deleteByResource_ResourceId(resourceId);
 
-                // Anyone mentored by this resource loses their RM; admin must pick a new one.
+                // Siapa pun yang dibimbing resource ini kehilangan RM-nya; Admin harus memilih yang baru.
                 resourceRepository.findAll().stream()
                                 .filter(r -> r.getReportingManager() != null
                                                 && r.getReportingManager().getResourceId().equals(resourceId))
@@ -261,8 +261,8 @@ public class ResourceService {
                                         resourceRepository.saveAndFlush(r);
                                 });
 
-                // Log deletion (this log will be deleted eventually if we delete everything,
-                // but for now it's okay)
+                // Catat penghapusan (catatan ini nantinya ikut terhapus jika semuanya dihapus,
+                // tetapi untuk sekarang tidak masalah)
                 String currentPrincipalName = SecurityContextHolder.getContext().getAuthentication().getName();
                 User performedBy = userRepository.findByEmail(currentPrincipalName)
                                 .orElseThrow(() -> new RuntimeException("Current user not found"));
@@ -273,7 +273,7 @@ public class ResourceService {
                                 "Deleted Resource: " + resource.getResourceName(),
                                 performedBy);
 
-                // Delete the resource
+                // Hapus resource
                 resourceRepository.delete(resource);
         }
 
@@ -302,12 +302,12 @@ public class ResourceService {
 
                 Resource updated = resourceRepository.save(resource);
 
-                // Log activity
+                // Catat aktivitas
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
                 User actor = userRepository.findByEmail(email).orElseThrow();
 
-                // Only list what actually changed; repeating unchanged values made the log
-                // unreadable ("Agus Setiawan -> Agus Setiawan").
+                // Hanya tuliskan yang benar-benar berubah; mengulang nilai yang sama membuat log
+                // sulit dibaca ("Agus Setiawan -> Agus Setiawan").
                 String newManager = updated.getReportingManager() != null
                                 ? updated.getReportingManager().getResourceName()
                                 : "-";
@@ -339,16 +339,16 @@ public class ResourceService {
         }
 
         private ResourceResponse mapToResourceResponse(Resource resource) {
-                // Feeds currentAssignments, which the resource modals list.
+                // Mengisi currentAssignments, yang ditampilkan modal resource.
                 List<ResourceAssignment> assignments = assignmentRepository
                                 .findByResource_ResourceIdOrderByStartDateDesc(resource.getResourceId());
 
-                // Count assignments that are still current (active, project open, not ended)
+                // Hitung penugasan yang masih berjalan (aktif, proyek terbuka, belum berakhir)
                 long projectCount = assignments.stream()
                                 .filter(ResourceService::isCurrentAssignment)
                                 .count();
 
-                // Include all assignments for track record purposes
+                // Sertakan semua penugasan untuk keperluan track record
                 List<ResourceResponse.AssignmentInfo> assignmentInfos = assignments.stream()
                                 .map(this::mapToAssignmentInfo)
                                 .collect(Collectors.toList());
@@ -373,8 +373,8 @@ public class ResourceService {
         }
 
         /**
-         * An assignment is "current" only while it is ACTIVE, its project is still open,
-         * and its end date has not passed.
+         * Penugasan dianggap "berjalan" hanya selama berstatus ACTIVE, proyeknya masih terbuka,
+         * dan tanggal akhirnya belum lewat.
          */
         static boolean isCurrentAssignment(ResourceAssignment assignment) {
                 return assignment.getStatus() == AssignmentStatus.ACTIVE

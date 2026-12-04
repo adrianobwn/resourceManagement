@@ -7,7 +7,7 @@ const api = axios.create({
     },
 });
 
-// Request interceptor to add auth token
+// Request interceptor untuk menambahkan token autentikasi
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
@@ -21,12 +21,12 @@ api.interceptors.request.use(
     }
 );
 
-// Response interceptor to handle errors
+// Response interceptor untuk menangani error
 api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401 || error.response?.status === 403) {
-            // Token expired or invalid
+            // Token kedaluwarsa atau tidak valid
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             window.location.href = '/Login';

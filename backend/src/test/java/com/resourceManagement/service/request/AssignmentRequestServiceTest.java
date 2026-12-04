@@ -24,7 +24,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// Run: ./mvnw test -Dtest=AssignmentRequestServiceTest
+// Jalankan: ./mvnw test -Dtest=AssignmentRequestServiceTest
 @ExtendWith(MockitoExtension.class)
 class AssignmentRequestServiceTest {
 

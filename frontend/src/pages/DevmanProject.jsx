@@ -16,7 +16,7 @@ const DevmanProject = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState('All');
 
-    // Modal states
+    // State modal
     const [showNewProjectModal, setShowNewProjectModal] = useState(false);
     const [availableResources, setAvailableResources] = useState([]);
     const [projectProposal, setProjectProposal] = useState({
@@ -26,7 +26,7 @@ const DevmanProject = () => {
         resourcePlan: []
     });
 
-    // Notification state
+    // State notifikasi
     const [notification, setNotification] = useState({ show: false, message: '', closing: false, type: 'success' });
 
     const filterTabs = ['All', 'Ongoing', 'Hold', 'Closed'];
@@ -45,13 +45,13 @@ const DevmanProject = () => {
         fetchAvailableResources();
     }, [navigate]);
 
-    // Handle deep-linking from dashboard
+    // Tangani deep link dari dashboard
     useEffect(() => {
         if (!loading && projects.length > 0 && location.state?.openProjectId) {
             const projectToOpen = projects.find(p => String(p.projectId) === String(location.state.openProjectId));
             if (projectToOpen) {
                 handleViewDetail(projectToOpen);
-                // Clear state so it doesn't reopen on refresh
+                // Bersihkan state supaya tidak terbuka lagi saat halaman dimuat ulang
                 navigate(location.pathname, { replace: true, state: {} });
             }
         }
@@ -81,7 +81,7 @@ const DevmanProject = () => {
         }
     };
 
-    // Detail modal state
+    // State modal Detail
     const [showDetailModal, setShowDetailModal] = useState(false);
     const [selectedProject, setSelectedProject] = useState(null);
     const [projectResources, setProjectResources] = useState([]);
@@ -92,17 +92,17 @@ const DevmanProject = () => {
         try {
             setLoadingResources(true);
 
-            // Fetch resources (required)
+            // Ambil resource (wajib)
             const resourcesResponse = await api.get(`/projects/${projectId}/resources`);
             setProjectResources(resourcesResponse.data);
 
-            // Fetch pending requests (optional - don't fail if this endpoint has issues)
+            // Ambil permintaan PENDING (opsional, jangan gagal jika endpoint ini bermasalah)
             try {
                 const pendingResponse = await api.get(`/requests/project/${projectId}/pending`);
                 setPendingRequests(pendingResponse.data);
             } catch (pendingError) {
                 console.warn('Failed to fetch pending requests, continuing without them:', pendingError);
-                setPendingRequests([]); // Set to empty array if fetch fails
+                setPendingRequests([]); // Isi array kosong jika pengambilan gagal
             }
         } catch (error) {
             console.error('Error fetching project resources:', error);
@@ -112,7 +112,7 @@ const DevmanProject = () => {
         }
     };
 
-    // Extend/Release Action states
+    // State aksi Extend/Release
     const [showExtendModal, setShowExtendModal] = useState(false);
     const [showReleaseModal, setShowReleaseModal] = useState(false);
     const [selectedResourceForAction, setSelectedResourceForAction] = useState(null);
@@ -123,7 +123,7 @@ const DevmanProject = () => {
     const handleOpenExtendModal = (resource) => {
         setSelectedResourceForAction(resource);
 
-        // Calculate min date based on current End Date
+        // Hitung tanggal minimum berdasarkan tanggal akhir saat ini
         const currentEndDate = new Date(resource.endDate);
         const nextDay = new Date(currentEndDate);
         nextDay.setDate(currentEndDate.getDate() + 1);
@@ -193,7 +193,7 @@ const DevmanProject = () => {
         fetchProjectResources(project.projectId);
     };
 
-    // Body scroll locking
+    // Kunci scroll halaman
     useEffect(() => {
         if (showNewProjectModal || showDetailModal) {
             document.body.style.overflow = 'hidden';
@@ -212,7 +212,7 @@ const DevmanProject = () => {
             return;
         }
 
-        // Date validation for resource plan
+        // Validasi tanggal pada rencana resource
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
@@ -264,7 +264,7 @@ const DevmanProject = () => {
     };
 
     const updateResourcePlanItem = (index, field, value) => {
-        // Prevent duplicate resource selection
+        // Cegah resource dipilih dua kali
         if (field === 'resourceId' || field === 'role') {
             const currentItem = projectProposal.resourcePlan[index];
             const resourceId = field === 'resourceId' ? value : currentItem.resourceId;
@@ -352,7 +352,7 @@ const DevmanProject = () => {
         <div className="flex min-h-screen bg-[#E6F2F1] font-['SF_Pro_Display']">
             <Sidebar />
 
-            {/* Notification Toast */}
+            {/* Notifikasi Toast */}
             <Toast
                 show={notification.show}
                 message={notification.message}
@@ -361,20 +361,20 @@ const DevmanProject = () => {
                 closing={notification.closing}
             />
 
-            {/* Main Content */}
+            {/* Konten Utama */}
             <div className="flex-1 ml-[267px] flex flex-col h-screen overflow-hidden bg-[#E6F2F1]">
                 <div className="p-8 pb-4">
                     <h1 className="text-4xl font-bold text-gray-800 mb-6" style={{ fontFamily: 'SF Pro Display' }}>Projects</h1>
 
                     {/* Toolbar */}
                     <div className="flex items-center justify-between mb-6">
-                        {/* Left: Search */}
+                        {/* Kiri: Pencarian */}
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                             <input type="text" placeholder="Find projects..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 pr-4 py-2 w-80 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#CAF0F8]" style={{ fontFamily: 'SF Pro Display' }} />
                         </div>
 
-                        {/* Right: Filters & Actions */}
+                        {/* Kanan: Filter dan Aksi */}
                         <div className="flex items-center gap-4">
                             <div className="flex bg-white rounded-lg p-1 shadow-sm border border-gray-100">
                                 {filterTabs.map(tab => (
@@ -386,7 +386,7 @@ const DevmanProject = () => {
                     </div>
                 </div>
 
-                {/* Project List */}
+                {/* Daftar Proyek */}
                 <div className="px-8 pb-8 flex-1 overflow-y-auto">
                     <div className="grid grid-cols-1 gap-4">
                         {loading ? (
@@ -426,11 +426,11 @@ const DevmanProject = () => {
                     </div>
                 </div>
 
-                {/* Detail Modal Container - Wraps both Project Detail and Action Modals */}
+                {/* Kontainer Modal Detail: membungkus modal Project Detail dan modal aksi */}
                 {showDetailModal && selectedProject && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-auto animate-fade-in">
                         <div className="flex items-start gap-6 transition-all duration-300 min-w-min">
-                            {/* Project Detail Modal */}
+                            {/* Modal Detail Proyek */}
                             <div className="bg-white rounded-2xl p-8 w-[800px] flex-shrink-0 relative shadow-xl">
                                 <button onClick={() => setShowDetailModal(false)} className="absolute top-6 right-6 text-gray-400 hover:text-gray-600">
                                     <X className="w-6 h-6" />
@@ -499,7 +499,7 @@ const DevmanProject = () => {
                                 )}
                             </div>
 
-                            {/* Extend/Release Actions - Rendered Side-by-Side */}
+                            {/* Aksi Extend/Release, ditampilkan berdampingan */}
                             {(showExtendModal || showReleaseModal) && (
                                 <div className="w-[400px] h-fit bg-[#F5F5F5] shadow-2xl rounded-3xl p-6 flex flex-col animate-scale-in">
 
@@ -622,7 +622,7 @@ const DevmanProject = () => {
 
 
 
-                {/* Propose Project Modal (Styled) */}
+                {/* Modal Propose Project (bergaya) */}
                 {showNewProjectModal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fade-in">
                         <div className="bg-[#F5F5F5] rounded-2xl p-8 w-[900px] max-h-[90vh] overflow-y-auto relative animate-scale-in">

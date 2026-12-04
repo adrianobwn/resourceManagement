@@ -46,7 +46,7 @@ public class JwtUtil {
         
         String role = claims.get("role", String.class);
         
-        // Backward compatibility: Convert old PM role to DEV_MANAGER
+        // Kompatibilitas mundur: ubah role PM lama menjadi DEV_MANAGER
         if ("PM".equals(role)) {
             return "DEV_MANAGER";
         }

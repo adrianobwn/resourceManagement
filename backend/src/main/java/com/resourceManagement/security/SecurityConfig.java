@@ -15,7 +15,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 @Configuration
-@EnableMethodSecurity // without it the @PreAuthorize on POST /api/assignments was ignored
+@EnableMethodSecurity // tanpa ini, @PreAuthorize pada POST /api/assignments diabaikan
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
@@ -36,8 +36,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/users/**").hasRole("Admin")
-                // Admin-only writes. DevMan changes go through /api/requests/** and
-                // /api/assignments/extend|release, which turn them into pending requests.
+                // Operasi tulis khusus Admin. Perubahan dari DevMan lewat /api/requests/** dan
+                // /api/assignments/extend|release, yang menjadikannya permintaan PENDING.
                 .requestMatchers(HttpMethod.POST, "/api/requests/*/approve", "/api/requests/*/reject").hasRole("Admin")
                 .requestMatchers(HttpMethod.POST, "/api/assignments", "/api/resources", "/api/resources/assign",
                         "/api/projects").hasRole("Admin")

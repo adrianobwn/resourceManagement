@@ -22,6 +22,6 @@ public class UpdateResourceRequest {
     @NotNull(message = "Level is required")
     private ResourceLevel level;
 
-    /** Optional: clearing it is allowed. */
+    /** Opsional: boleh dikosongkan. */
     private Integer reportingManagerId;
 }

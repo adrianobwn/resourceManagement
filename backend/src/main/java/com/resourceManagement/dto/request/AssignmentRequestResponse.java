@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Builder
 public class AssignmentRequestResponse {
     private Integer id;
-    private Integer assignmentId; // ID of the assignment this request is for (EXTEND/RELEASE)
+    private Integer assignmentId; // ID penugasan yang dituju permintaan ini (EXTEND/RELEASE)
     private String type; // EXTEND, RELEASE
     private String status;
     private String requester;
@@ -17,18 +17,18 @@ public class AssignmentRequestResponse {
     private String project;
     private String role;
     
-    // Dates
+    // Tanggal
     private LocalDate currentEndDate;
     private LocalDate startDate;
     private LocalDate newEndDate;
-    // For Release, newEndDate is releaseDate.
+    // Untuk Release, newEndDate adalah releaseDate.
     
-    // Calculation fields for frontend?
-    // Frontend calculates "Extension Months" or "Early Release Months".
-    // I provide raw dates.
+    // Field perhitungan untuk frontend?
+    // Frontend menghitung "Extension Months" atau "Early Release Months".
+    // Di sini hanya dikirim tanggal mentah.
     
-    // For Project Request? (Not implementing yet).
-    private String projectName; // For NEW PROJECT request.
+    // Untuk Project Request? (Belum diimplementasikan).
+    private String projectName; // Untuk permintaan PROYEK BARU.
     private String clientName;
     private String description;
     
