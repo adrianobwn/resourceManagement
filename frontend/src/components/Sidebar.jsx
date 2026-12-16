@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LayoutGrid, Folder, Users, ClipboardList, LogOut, User, Bell, RotateCcw } from 'lucide-react';
+import { LayoutGrid, Folder, Users, ClipboardList, LogOut, User, Bell } from 'lucide-react';
 import api from '../utils/api';
 
 const Sidebar = () => {
@@ -91,18 +91,6 @@ const Sidebar = () => {
         navigate('/');
     };
 
-    // Khusus build pengujian SUS (VITE_UJI=true): kembalikan data ke awal lalu keluar.
-    const handleSelesai = async () => {
-        if (!window.confirm('Selesai? Semua perubahan data akan dikembalikan ke awal dan Anda akan keluar.')) return;
-        try {
-            await api.post('/uji/reset');
-        } catch (error) {
-            alert('Gagal mengembalikan data. Beri tahu peneliti.');
-            return;
-        }
-        handleLogout();
-    };
-
     const isActive = (path) => location.pathname === path;
 
     // Badge notifikasi belum dibaca, untuk Admin dan DevMan.
@@ -173,15 +161,6 @@ const Sidebar = () => {
 
             {/* Profil Pengguna */}
             <div className="p-4 mb-4">
-                {import.meta.env.VITE_UJI === 'true' && (
-                    <button
-                        onClick={handleSelesai}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2 mb-4 rounded-lg bg-[#CAF0F8] text-black font-bold text-sm hover:bg-white transition-colors"
-                    >
-                        <RotateCcw className="w-4 h-4" />
-                        Selesai
-                    </button>
-                )}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center overflow-hidden">

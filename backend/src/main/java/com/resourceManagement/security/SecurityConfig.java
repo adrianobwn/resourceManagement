@@ -36,6 +36,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/users/**").hasRole("Admin")
+                .requestMatchers("/api/demo/**").hasAnyRole("Admin", "DEV_MANAGER")
                 // Operasi tulis khusus Admin. Perubahan dari DevMan lewat /api/requests/** dan
                 // /api/assignments/extend|release, yang menjadikannya permintaan PENDING.
                 .requestMatchers(HttpMethod.POST, "/api/requests/*/approve", "/api/requests/*/reject").hasRole("Admin")

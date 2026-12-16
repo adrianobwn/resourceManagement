@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import StatusBadge from '../components/StatusBadge';
 import Toast from '../components/Toast';
+import DemoResetButton from '../components/DemoResetButton';
 import api from '../utils/api';
 import {
     Users,
@@ -549,7 +550,10 @@ const Dashboard = () => {
             {/* Konten Utama */}
             <div className="flex-1 ml-[267px] p-8">
                 {/* Judul Halaman */}
-                <h1 className="text-4xl font-bold text-gray-800 mb-8">Dashboard</h1>
+                <div className="flex items-start justify-between mb-8">
+                    <h1 className="text-4xl font-bold text-gray-800">Dashboard</h1>
+                    <DemoResetButton onDone={fetchDashboardData} onMessage={showNotification} />
+                </div>
 
                 {/* Kartu Statistik */}
                 <div className="grid grid-cols-4 gap-4 mb-8">

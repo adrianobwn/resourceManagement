@@ -93,6 +93,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Basis data uji untuk DemoResetServiceTest -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
