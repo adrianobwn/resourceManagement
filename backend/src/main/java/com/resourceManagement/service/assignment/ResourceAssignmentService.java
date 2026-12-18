@@ -50,6 +50,8 @@ public class ResourceAssignmentService {
                 details.getRole(), details.getStartDate(), details.getEndDate());
         historyLogService.logActivity(EntityType.ASSIGNMENT, type.name(), desc, performedBy, details.getProject(),
                 details.getResource(), details.getRole());
+        notificationService.notifyProjectDevMan(details.getProject(),
+                com.resourceManagement.model.enums.NotificationType.APPROVAL_RESULT, desc);
     }
 
     /** Extend dan release hanya berlaku pada penugasan yang masih berjalan. */
@@ -259,6 +261,11 @@ public class ResourceAssignmentService {
                     assignment.getProject(),
                     assignment.getResource(),
                     assignment.getProjectRole());
+
+            // Admin dan DevMan penanggung jawab diberi tahu, karena pelepasan terjadi tanpa tindakan mereka.
+            notificationService.notifyAllAdmins(com.resourceManagement.model.enums.NotificationType.APPROVAL_RESULT, desc);
+            notificationService.notifyProjectDevMan(assignment.getProject(),
+                    com.resourceManagement.model.enums.NotificationType.APPROVAL_RESULT, desc);
 
             // Baris RELEASE berstatus APPROVED, seperti tindakan langsung, supaya pelepasan tampil di halaman Activities.
             requestRepository.save(AssignmentRequest.builder()

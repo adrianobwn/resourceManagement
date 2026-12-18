@@ -25,6 +25,13 @@ public class NotificationService {
                 .forEach(admin -> createNotification(admin, type, message));
     }
 
+    /** DevMan penanggung jawab proyek diberi tahu saat Admin atau sistem mengubah penugasan pada proyeknya. */
+    public void notifyProjectDevMan(com.resourceManagement.model.entity.Project project, NotificationType type, String message) {
+        if (project != null && project.getDevMan() != null) {
+            createNotification(project.getDevMan(), type, message);
+        }
+    }
+
     public void createNotification(User recipient, NotificationType type, String message) {
         Notification notification = Notification.builder()
                 .recipient(recipient)

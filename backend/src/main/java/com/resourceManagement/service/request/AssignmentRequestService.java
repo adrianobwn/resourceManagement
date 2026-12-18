@@ -562,5 +562,9 @@ public class AssignmentRequestService {
                 logToHistory(performedBy, entity, type.name(), desc, details.getProject(),
                                 details.getResource(),
                                 details.getRole());
+
+                if (type != RequestType.PROJECT) {
+                        notificationService.notifyProjectDevMan(details.getProject(), NotificationType.APPROVAL_RESULT, desc);
+                }
         }
 }
